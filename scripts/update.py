@@ -1,6 +1,7 @@
 """Refresh data/ from the public sources, reconcile it, and build the static page.
 
   python scripts/update.py            fetch, reconcile, build
+  python scripts/update.py --backfill also load every past daily price the trustees serve (about a year)
   python scripts/update.py --offline  rebuild from the data already in data/
 """
 import datetime as dt
@@ -156,7 +157,7 @@ def tolerance(price, pub):
 
 
 def main():
-    offline = "--offline" in sys.argv
+    offline, backfill = "--offline" in sys.argv, "--backfill" in sys.argv
     DATA.mkdir(exist_ok=True)
     store = load("monthly_prices.json", {})
     daily = load("daily_prices.json", {})
@@ -173,14 +174,20 @@ def main():
         store = fetch_prices(store, today)
         save("monthly_prices.json", store)
         status = {"checked": today.isoformat(), "daily": {}}
+        try:
+            days = sources.bct_dates()
+        except Exception:                   # any recent weekdays will do: sources skip days without prices
+            days = [d.isoformat() for d in (today - dt.timedelta(i) for i in range(1, 12)) if d.weekday() < 5]
+        # A few days each time, so a missed run or a late correction fills itself in.
+        days = days if backfill else days[:4]
         for name, fn in sources.DAILY.items():
             try:
-                rows = fn()
+                rows = fn(days)
                 if not rows:
                     raise ValueError("no prices parsed")
                 for scheme, fund, date, price in rows:
                     daily.setdefault(f"{scheme}|{fund}", {})[date] = price
-                status["daily"][name] = {"ok": True, "funds": len(rows), "date": max(r[2] for r in rows)}
+                status["daily"][name] = {"ok": True, "funds": len({r[:2] for r in rows}), "date": max(r[2] for r in rows)}
             except Exception as e:      # one trustee's site failing must not block the rest
                 status["daily"][name] = {"ok": False, "error": f"{type(e).__name__}: {e}"[:200]}
                 print("daily source failed:", name, repr(e), file=sys.stderr)
@@ -190,7 +197,7 @@ def main():
     log = []
     series = build_series(table["funds"], store, log)
     last = max(store)
-    funds, report = [], {"links": log, "gaps": [], "noPrice": [], "dailyUnmatched": []}
+    funds, report = [], {"links": log, "gaps": [], "noPrice": [], "dailyUnmatched": [], "dailyRejected": [], "monthEndChecks": 0}
     for f in table["funds"]:
         s = series[f["id"]]
         gaps = reconcile(f, s, last, table["years"], table["asOf"])
@@ -210,25 +217,37 @@ def main():
     for f in funds:
         index.setdefault(key_of(f["scheme"], f["name"]), []).append(f)
     for key, hist in daily.items():
-        d = max(hist)
         hit = index.get(key_of(*key.split("|", 1)), [])
         if not hit:     # a scheme may list "X Fund" where MPFA lists its only class, "X Fund - Class N"
             sch, nm = key_of(*key.split("|", 1))
             hit = [x for (a, b), v in index.items() for x in v if a == sch and re.fullmatch(re.escape(nm) + "class[a-z0-9]", b)]
         f = hit[0] if len(hit) == 1 else None
+        d = max(hist)
         base = f and f["s"].get(last)
         if not base or not 0.6 < hist[d] / base < 1.67:
             report["dailyUnmatched"].append([key, d, hist[d], base])
+            continue
+        # Where a daily price falls on an MPFA month-end the two must agree, or the daily prices are not used.
+        both = [(mo, hist[store[mo]["date"]], p) for mo, p in f["s"].items() if store[mo]["date"] in hist]
+        # MPFA rounds or cuts to 2-4 decimals, so allow one step in the last decimal it shows.
+        off = [x for x in both if abs(x[1] - x[2]) > 1.01 * 10 ** -max(2, len(str(x[2]).partition('.')[2]))]
+        report["monthEndChecks"] += len(both)
+        days = sorted(hist)
+        jumps = [[b, hist[a], hist[b], hist[c]] for a, b, c in zip(days, days[1:], days[2:])
+                 if abs(hist[b] / hist[a] - 1) > 0.08 and abs(hist[c] / hist[a] - 1) < abs(hist[b] / hist[a] - 1) / 3]
+        if off or jumps:
+            report["dailyRejected"].append([key, off, jumps])
         elif d > store[last]["date"]:
-            f["daily"] = {"date": d, "price": hist[d]}
+            f["daily"] = hist
     (DATA / "reconciliation.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     print(f"{len(funds)} funds, {len(store)} months to {store[last]['date']}; "
           f"{sum(f['checks'] for f in funds)} return checks, {len(report['gaps'])} funds with gaps, "
           f"{len(report['noPrice'])} without prices, {sum('daily' in f for f in funds)} with daily prices, "
-          f"{len(report['dailyUnmatched'])} daily unmatched")
+          f"{len(report['dailyUnmatched'])} daily unmatched, {len(report['dailyRejected'])} rejected, "
+          f"{report['monthEndChecks']} daily prices checked against month-ends")
     if len(report["gaps"]) > MAX_GAPS or sum(not f["s"] for f in funds) > MAX_GAPS:
         raise SystemExit("Too many funds fail reconciliation; page not rebuilt. See data/reconciliation.json")
-    build.build(ROOT, table, funds, store, status)
+    build.build(ROOT, table, funds, store, status, report["monthEndChecks"])
 
 
 if __name__ == "__main__":

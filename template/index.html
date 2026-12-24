@@ -10,24 +10,33 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mute:light-dark(#5f5f5b,#a8a8a3);
 --plane:light-dark(#ecece8,#262624);--line:light-dark(#d8d8d4,#3b3b38);--dot:light-dark(#9a9a94,#75756f);--hi:light-dark(#ffe600,#ffe600);
---s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23)}
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);
+--f1:light-dark(#3d2a7d,#dcd3fa);--f2:light-dark(#6d55bb,#ad9ce8);--f3:light-dark(#9a85dc,#7f68c8);--f4:light-dark(#c3b5ef,#58449f);--f5:light-dark(#8a8a84,#85857f);--g1:light-dark(#fff,#191919);--g2:light-dark(#fff,#191919);--g3:light-dark(#191919,#fff);--g4:light-dark(#191919,#fff);--g5:light-dark(#191919,#191919)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .band{padding:28px max(4vw,16px)}.in{max-width:1320px;margin:auto}.plane{background:var(--plane)}
 h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;font-weight:600;max-width:24ch}
 h2{font-size:21px;margin:0 0 4px;font-weight:600;line-height:1.25}p{margin:0;max-width:78ch}.mute{color:var(--mute);font-size:14px}
-.top{display:flex;gap:24px;justify-content:space-between;align-items:end;flex-wrap:wrap}
 button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 12px}
 button{cursor:pointer}button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}#sels{display:flex;gap:12px}#moref{display:none}[hidden]{display:none!important}
 .filters label{display:grid;gap:3px;font-size:14px;color:var(--mute)}.filters select{max-width:260px}#q{width:220px}
-.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:22px}
+.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px;margin-top:22px}
 .snap b{display:block;font-size:28px;font-weight:600;line-height:1.15}.snap span{font-size:14px;color:var(--mute);display:block}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:4px;padding:4px 4px 4px 10px;font-size:14px;line-height:1.25}
-.chip small{display:block;color:var(--mute);font-size:13px}.chip button{border:0;min-height:36px;padding:0 10px;background:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px}nav a{padding:8px 0}
+html{overflow-anchor:none;scroll-padding-top:86px}#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line);padding:9px max(4vw,16px)}
+#bar .in{display:flex;gap:12px;align-items:center}.add{position:relative;flex:0 0 250px}#add{width:100%;border:2px solid var(--ink)}#see{flex:none}
+#chips{flex:1;display:flex;gap:8px;overflow-x:auto;align-items:center;scrollbar-width:thin;padding:3px}#chips>button{flex:none;font-size:14px}
+.chip{flex:0 0 212px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:4px;padding-left:8px;font-size:14px;line-height:1.25;height:44px}
+.chip>span:nth-child(2){flex:1}.chip span b,.chip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.chip small{color:var(--mute);font-size:13px}
+.x{border:0;background:none;min-height:42px;width:36px;padding:0;flex:none;display:grid;place-items:center}.x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2}
+#menu{position:absolute;top:calc(100% + 6px);left:0;width:min(560px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--ink);border-radius:4px;box-shadow:0 8px 28px #0003}
+#mhead{padding:8px 12px;border-bottom:1px solid var(--line)}#opts{max-height:min(420px,48vh);overflow-y:auto;overscroll-behavior:contain}
+.opt{display:flex;gap:12px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}.opt>span:first-child{flex:1}.opt small{display:block;color:var(--mute);font-size:13px}
+.opt.on{background:var(--plane)}.opt .st{flex:none;width:58px;text-align:right;font-weight:600;font-size:14px}.opt[aria-disabled=true] .st{color:var(--mute);font-weight:400}
+#note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:4px;padding:10px 16px;font-size:15px;width:max-content;max-width:calc(100vw - 32px)}
 .key{flex:none;width:20px;height:20px;border-radius:3px;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;background:#555}
-.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:start;margin-bottom:8px}
 svg{display:block;width:100%;height:360px;touch-action:pan-y}svg text{font-size:13px;fill:var(--mute)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
@@ -36,64 +45,79 @@ th:first-child,td:first-child{text-align:left}td.n{white-space:normal;min-width:
 td.t{white-space:normal;min-width:150px;text-align:left}thead th{font-weight:600;border-bottom:2px solid var(--ink);vertical-align:bottom;padding:0}
 th button{border:0;background:none;width:100%;text-align:inherit;font-weight:600;font-size:14px;padding:6px 10px;white-space:normal;line-height:1.2}
 #cmp thead th{padding:8px 10px;white-space:normal;min-width:130px}#cmp th[scope=row]{font-weight:400;white-space:normal;min-width:190px}#cmp .grp th{font-weight:600;padding-top:18px;border-bottom-color:var(--ink)}
+#feekey{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin:6px 0 10px}#feekey button{min-height:38px;padding:0 10px}#feekey i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+#feekey .er{width:26px;height:4px;background:var(--ink);border-radius:0;vertical-align:4px}#feekey .tot{width:3px!important;height:16px!important;background:var(--ink);border-radius:0!important}
+.bar{display:flex;gap:2px;height:34px;position:relative}.bar span{flex:none;height:26px;text-align:left;font-size:13px;line-height:26px;padding-left:6px;white-space:nowrap;overflow:hidden}.bar i{position:absolute;pointer-events:none}.bar .er{left:0;height:4px;bottom:0;background:var(--ink)}.bar .tot{width:3px;top:-4px;height:34px;margin-left:-1px;background:var(--ink)}
+#fees.bars td{vertical-align:middle}#fees.bars td.n{min-width:270px}#fees.bars .b{width:100%}#fees.bars th{white-space:nowrap}#fees.bars td.v{font-weight:600;white-space:normal;min-width:96px}#fees.bars td.v small{display:none}#fees.bars th.b{font-weight:400;color:var(--mute);padding:6px 10px}th.b span:last-child{float:right}th.b span:first-child{float:left}
 mark{background:var(--hi);color:#191919;padding:1px 4px;border-radius:2px}
 #fees th,#fees td{border-color:var(--line)}#fees .g th{padding:6px 10px;text-align:center;border-bottom:1px solid var(--mute);font-weight:600}#fees .g th.e{border:0}
 #fees td.f{border-left:2px solid var(--plane)}#fees td small.u{display:block;font-size:13px;color:var(--ink)}#fees td.tot{font-weight:700}#fees td.sep,#fees th.sep{border-left:1px solid var(--mute)}
-#rows tr:hover{background:var(--plane)}.pick{width:44px;min-height:36px;padding:0}
+#rows tr{cursor:pointer;background:var(--bg)}#rows tr:hover,#rows tr.on{background:var(--plane)}.pick{width:68px;min-height:36px;padding:0}#cmp th .key{display:inline-grid;margin-right:6px}#cmp .x{display:inline-grid;vertical-align:middle;min-height:32px}
 #tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 10px;font-size:14px;max-width:340px;z-index:9;box-shadow:0 4px 16px #0003}
 #tip div{display:flex;gap:8px;align-items:center}#tip i{flex:none;width:14px;height:3px}#tip b{min-width:56px}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;font-size:15px}.notes ul{padding-left:18px;margin:6px 0}
 #stale{background:var(--hi);color:#191919;padding:10px 16px;text-align:center}a{color:inherit}
-@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}svg{height:300px}.filters label,.filters select,#q{width:100%;max-width:none}}
+@media(max-width:900px){html{scroll-padding-top:138px}svg{height:300px}#bar .in{flex-wrap:wrap;gap:6px 8px}.add{flex:1}#chips{order:3;flex:0 0 100%}.chip{flex:0 0 170px}
+.filters label,.filters select,#q{width:100%;max-width:none}#moref{display:block}#sels{display:none;width:100%;flex-direction:column}#sels.open{display:flex}
+td.t,th.t{display:none}td.n{min-width:150px;max-width:165px}.stick{position:sticky;left:0;z-index:1;background:inherit}#fees td.n,#fees tr>th:first-child{position:sticky;left:0;z-index:1;background:var(--plane)}#fees.bars tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:8px 0}#fees.bars td,#fees.bars th{border:0;padding:4px 0;position:static;display:block}#fees.bars td.n,#fees.bars td.b{grid-column:1/-1;width:auto;max-width:none;order:0}#fees.bars td.v{text-align:left;font-size:14px}#fees.bars td.v small{display:inline;font-weight:400;font-size:13px;margin-right:6px;color:var(--mute)}#fees.bars .c,#fees.bars th.b{display:none}#fees.bars thead tr{display:flex;gap:18px}#fees.bars thead th{white-space:nowrap}#fees.bars th button{text-align:left;padding:0;min-height:36px}#feekey{gap:6px 8px}#feekey button{font-size:13px;padding:0 8px;min-height:36px}thead .stick{background:var(--bg)}
+#cmp th[scope=row],#cmp td:first-child{min-width:118px;max-width:130px;position:sticky;left:0;background:var(--bg);z-index:1}}
 </style>
 </head>
 <body>
 <div id="stale" hidden></div>
 <header class="band"><div class="in">
-  <div class="top"><div><h1>MPF fund comparison</h1><p id="intro"></p></div></div>
+  <h1>MPF fund comparison</h1><p id="intro"></p>
+  <nav aria-label="Sections"><a href="#" data-to="compare">Compare</a><a href="#" data-to="browse">Browse all funds</a><a href="#" data-to="feetitle">Fee breakdown</a><a href="#" data-to="notes">Sources and notes</a></nav>
 </div></header>
-<section class="band plane" aria-label="Filters"><div class="in">
+<div id="bar"><div class="in">
+  <div class="add"><input id="add" type="text" role="combobox" aria-expanded="false" aria-controls="menu" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Add a fund to compare" placeholder="Add a fund to compare">
+    <div id="menu" hidden><p class="mute" id="mhead"></p><div id="opts" role="listbox" aria-label="Funds"></div></div></div>
+  <div id="chips" role="group" aria-label="Funds you are comparing"></div>
+  <button id="see">See comparison</button>
+</div></div>
+<div id="note" role="status" hidden></div>
+<main>
+<section class="band" id="compare"><div class="in">
+  <div class="head"><div><h2 id="ctitle">Growth of HK$100</h2><p class="mute" id="csub"></p></div>
+    <div class="seg" id="range" role="group" aria-label="Period"></div></div>
+  <svg id="line" role="img" aria-labelledby="ctitle"></svg>
+  <p class="mute" id="eg" hidden></p>
+  <div class="head" style="margin-top:32px"><div><h2>Side by side</h2><p class="mute"><mark>Marked</mark> figures are the highest return or lowest cost among the funds you picked.</p></div>
+    <button id="full"></button></div>
+  <div class="scroll"><table id="cmp"></table></div>
+</div></section>
+<section class="band plane" id="browse" aria-labelledby="btitle"><div class="in">
+  <h2 id="btitle">Browse all funds</h2><p class="mute" style="margin-bottom:14px">These filters apply to the list, the fee breakdown and the fees chart below. Your picked funds stay as they are.</p>
+  <div class="seg" id="preset" role="group" aria-label="Fund group"></div>
   <div class="filters">
-    <div class="seg" id="preset" role="group" aria-label="Fund group"></div>
-    <label>Fund type<select id="fcat"></select></label>
+    <label>Search this list<input id="q" type="search" placeholder="Fund or scheme name"></label>
+    <button id="moref" aria-expanded="false" aria-controls="sels">More filters</button>
+    <div id="sels"><label>Fund type<select id="fcat"></select></label>
     <label>Scheme<select id="fscheme"></select></label>
-    <label>Trustee<select id="ftrustee"></select></label>
-    <label>Search<input id="q" type="search" placeholder="Fund or scheme name"></label>
+    <label>Trustee<select id="ftrustee"></select></label></div>
     <button id="reset">Clear filters</button>
   </div>
   <div class="snap" id="snap"></div>
 </div></section>
-<section class="band"><div class="in">
-  <div class="cols">
-    <div>
-      <div class="head"><div><h2 id="ctitle">Growth of HK$100</h2><p class="mute" id="csub"></p></div>
-        <div class="seg" id="range" role="group" aria-label="Period"></div></div>
-      <svg id="line" role="img" aria-labelledby="ctitle"></svg>
-    </div>
-    <div>
-      <div class="head"><div><h2>Fees against 5-year return</h2><p class="mute">Each dot is a fund in the current filter. Click one to compare it.</p></div></div>
-      <svg id="scat" role="img" aria-label="Fund expense ratio against 5-year annualised return"></svg>
-    </div>
-  </div>
-  <div class="chips" id="chips"></div>
-</div></section>
-<section class="band" style="padding-top:0"><div class="in">
-  <h2>Side by side</h2><p class="mute"><mark>Marked</mark> figures are the highest return or lowest cost among the funds you picked.</p>
-  <div class="scroll"><table id="cmp"></table></div>
+<section class="band" aria-labelledby="ttitle"><div class="in">
+  <div class="head"><div><h2 id="ttitle"></h2><p class="mute" id="tsub"></p></div>
+    <div class="seg"><span class="seg" id="view" role="group" aria-label="Columns"></span><button id="csv">Download CSV</button></div></div>
+  <div class="scroll"><table id="list"><thead id="cols"></thead><tbody id="rows"></tbody></table></div>
+  <p style="margin-top:14px"><button id="more"></button></p>
 </div></section>
 <section class="band plane" aria-labelledby="feetitle"><div class="in">
   <div class="head"><div><h2 id="feetitle">Fee breakdown</h2><p class="mute" id="feesub"></p></div>
-    <div class="seg" id="feeset" role="group" aria-label="Funds in the fee table"></div></div>
+    <div class="seg" style="gap:6px 22px"><span class="seg" id="feeset" role="group" aria-label="Funds in the fee section"></span><span class="seg" id="feeview" role="group" aria-label="Fee display"></span></div></div>
+  <div id="feekey" role="group" aria-label="Sort by part"></div>
   <div class="scroll"><table id="fees"><thead></thead><tbody></tbody></table></div>
   <p style="margin:14px 0"><button id="feemore"></button></p>
-  <p class="mute">Darker shading means a higher fee. "Up to" is the most the fund may charge, not always what it does charge. The expense ratio is what the fund actually cost over its last financial year, including other running expenses, and the last column applies it to HK$10,000. <span id="feeoff"></span></p>
+  <p class="mute"><span id="shade">Darker shading means a higher fee. </span>Fees quoted as a range or "up to" are drawn at their highest. "Up to" is the most the fund may charge, not always what it does charge. The expense ratio is what the fund actually cost over its last financial year, including other running expenses, and the last column applies it to HK$10,000. <span id="feeoff"></span></p>
 </div></section>
 <section class="band"><div class="in">
-  <div class="head"><div><h2 id="ttitle"></h2><p class="mute" id="tsub"></p></div>
-    <div class="seg"><span class="seg" id="view" role="group" aria-label="Columns"></span><button id="csv">Download CSV</button></div></div>
-  <div class="scroll"><table><thead id="cols"></thead><tbody id="rows"></tbody></table></div>
-  <p style="margin-top:14px"><button id="more"></button></p>
+  <h2>Fees against 5-year return</h2><p class="mute" id="ssub"></p>
+  <svg id="scat" role="img" aria-label="Fund expense ratio against 5-year annualised return"></svg>
 </div></section>
+</main>
 <footer class="band plane"><div class="in notes" id="notes"></div></footer>
 <div id="tip" hidden></div>
 <script id="data" type="application/json">/*DATA*/null</script>
@@ -112,13 +136,16 @@ const feeTxt=s=>/\d/.test(s)?s+'%':NA;
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null};
 const short=s=>s.replace('Mandatory Provident Fund Scheme','MPF Scheme').replace('Mandatory Provident Fund','MPF');
 
+const NEW=F.map(f=>f.d?.[0]).filter(Boolean).sort().at(-1);
+const dated=(v,f)=>pct(v)+(v!=null&&f.d[0]!=NEW?` (to ${day(f.d[0])})`:'');
 // ---- columns: [label, value, format, better (1 high, -1 low)]
 const C={
  fer:['Fund expense ratio',f=>f.fer,plain,-1],mgt:['Management fee',f=>feeNum(f.fees[0]),(v,f)=>feeTxt(f.fees[0]),-1],
  tr:['Trustee / custodian',f=>feeNum(f.fees[1]),(v,f)=>feeTxt(f.fees[1]),-1],em:['eMPF Platform fee',f=>feeNum(f.fees[2]),(v,f)=>feeTxt(f.fees[2]),-1],
  sp:['Member servicing',f=>feeNum(f.fees[3]),(v,f)=>feeTxt(f.fees[3]),-1],iv:['Investment management',f=>feeNum(f.fees[4]),(v,f)=>feeTxt(f.fees[4]),-1],
  gu:['Guarantee charge',f=>feeNum(f.fees[5]),(v,f)=>feeTxt(f.fees[5]),-1],
- mtd:['Since '+day(D.priceDates[N-1])+' *',f=>f.d?f.d[2]:null,pct,1],ytd:['Year to '+day(D.priceDates[N-1])+' *',f=>f.ytd,pct,1],
+ mtd:['Since '+day(D.priceDates[N-1])+' *',f=>f.d?f.d[2]:null,pct,1],d1:['1 day *',f=>f.d?f.d[3]:null,pct,1],
+ ytdd:['Year to '+(NEW?day(NEW):'latest price')+' *',f=>f.d?f.d[4]:null,dated,1],y1d:['1 year to '+(NEW?day(NEW):'latest price')+' *',f=>f.d?f.d[5]:null,dated,1],ytd:['Year to '+day(D.priceDates[N-1])+' *',f=>f.ytd,pct,1],
  a1:['1 year',f=>f.ann[0],pct,1],r3:['3 years p.a. *',f=>f.r3,pct,1],a5:['5 years p.a.',f=>f.ann[1],pct,1],a10:['10 years p.a.',f=>f.ann[2],pct,1],aL:['Since launch p.a.',f=>f.ann[3],pct,1],
  c5:['5 years total',f=>f.cum[1],pct,1],c10:['10 years total',f=>f.cum[2],pct,1],cL:['Since launch total',f=>f.cum[3],pct,1],
  ri:['Fund risk indicator',f=>f.risk,plain],rc:['Risk class (1\u20137)',f=>f.riskClass,v=>v??NA],vol:['3-year volatility *',f=>f.vol,plain],mdd:['Worst 5-year drawdown *',f=>f.mdd,pct],
@@ -127,13 +154,14 @@ const C={
 };
 D.years.forEach((y,i)=>C['y'+i]=[String(y),f=>f.cal[i],pct,1]);
 const Y=D.years.map((y,i)=>'y'+i);
-const VIEWS={Returns:['fer','mtd','ytd','a1','r3','a5','a10','aL'],'Calendar years':['fer',...Y],'Risk and size':['fer','ri','rc','vol','mdd','size','launch']};
-const GROUPS={Returns:['mtd','ytd','a1','r3','a5','a10','aL'],'Total returns':['c5','c10','cL'],'Calendar years':Y,'Fees, % a year':['fer','mgt','tr','em','sp','iv','gu'],Risk:['ri','rc','vol','mdd'],Fund:['size','launch','mp','px']};
+const VIEWS={Returns:['fer','ytdd','ytd','a1','r3','a5','a10','aL'],'Daily prices':['fer','px','d1','mtd','ytdd','y1d'],'Calendar years':['fer',...Y],'Risk and size':['fer','ri','rc','vol','mdd','size','launch']};
+const GROUPS={'From daily prices':['px','d1','mtd','ytdd','y1d'],Returns:['ytd','a1','r3','a5','a10','aL'],'Total returns':['c5','c10','cL'],'Calendar years':Y,'Fees, % a year':['fer','mgt','tr','em','sp','iv','gu'],Risk:['ri','rc','vol','mdd'],Fund:['size','launch','mp']};
+const KEY=new Set(['px','mtd','ytdd','y1d','ytd','a1','r3','a5','a10','fer','mgt','rc','vol','mdd','size']);
 const PRE={'All funds':f=>true,'DIS Core Accumulation':f=>f.dis&&/Core/.test(f.cat),'DIS Age 65 Plus':f=>f.dis&&/65/.test(f.cat),Equity:f=>f.kind=='Equity Fund',Mixed:f=>f.kind=='Mixed Assets Fund'&&!f.dis,Bond:f=>f.kind=='Bond Fund','Money market':f=>f.kind=='Money Market Fund',Guaranteed:f=>f.kind=='Guaranteed Fund'};
-const RANGE={'1Y':12,'3Y':36,'5Y':60,All:N-1};
+const RANGE={'3M':3,'1Y':12,'3Y':36,'5Y':60,All:N-1};
 
 // ---- state, kept in the address so a comparison can be bookmarked or shared
-const S={pre:'DIS Core Accumulation',cat:'',scheme:'',trustee:'',q:'',sort:'a5',dir:-1,view:'Returns',range:'5Y',all:false,feeSet:'Current filter',feeSort:'fer',feeDir:1,feeAll:false,sel:Array(MAX).fill(null)};
+const S={pre:'DIS Core Accumulation',cat:'',scheme:'',trustee:'',q:'',sort:'a5',dir:-1,view:'Returns',range:'1Y',all:false,feeSet:'Filtered funds',feeView:'Bars',feeSort:'fer',feeDir:1,feeAll:false,full:false,undo:null,sel:Array(MAX).fill(null)};
 const catOf=f=>f.kind+' \u2013 '+f.cat;
 const list=()=>{const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);return F.filter(f=>PRE[S.pre](f)&&(!S.cat||catOf(f)==S.cat)&&(!S.scheme||f.scheme==S.scheme)&&(!S.trustee||f.trustee==S.trustee)&&q.every(w=>(f.name+' '+f.scheme+' '+short(f.scheme)).toLowerCase().includes(w)))};
 const label=()=>[S.pre=='All funds'&&(S.cat||S.scheme||S.trustee||S.q)?'':S.pre,S.cat,short(S.scheme),S.trustee,S.q&&`\u201c${S.q}\u201d`].filter(Boolean).join(', ');
@@ -143,11 +171,45 @@ const sel=()=>S.sel.map((id,i)=>({f:byId.get(id),i,c:`var(--s${i+1})`})).filter(
  if(PRE[h.get('g')])S.pre=h.get('g');if(RANGE[h.get('r')])S.range=h.get('r');
  for(const k of['cat','scheme','trustee','q'])if(h.get(k))S[k]=h.get(k);
  if(h.has('f'))h.get('f').split('.').slice(0,MAX).forEach((v,i)=>S.sel[i]=byId.has(+v)?+v:null);
- else{const l=list().filter(f=>f.ann[1]!=null&&f.fer!=null),b=(g)=>[...l].sort(g)[0]?.id;
-  [...new Set([b((x,y)=>y.ann[1]-x.ann[1]),b((x,y)=>x.ann[1]-y.ann[1]),b((x,y)=>x.fer-y.fer),b((x,y)=>y.size-x.size)])].filter(Boolean).forEach((v,i)=>S.sel[i]=v)}
+ else{const l=list().filter(f=>f.ann[1]!=null&&f.fer!=null&&f.dp?.length>30),b=(g)=>[...l].sort(g)[0]?.id;
+  [...new Set([b((x,y)=>y.ann[1]-x.ann[1]),b((x,y)=>x.ann[1]-y.ann[1]),b((x,y)=>x.fer-y.fer),b((x,y)=>y.size-x.size)])].filter(Boolean).forEach((v,i)=>S.sel[i]=v);
+  $('eg').hidden=false;$('eg').textContent=`To start you off, these are the ${S.pre} funds with the highest and lowest 5-year return, the lowest expense ratio and the largest size, among those with daily prices. Use the box at the top to add your own.`}
 }
 const remember=()=>{const h=new URLSearchParams({g:S.pre,r:S.range,f:S.sel.map(x=>x??'').join('.')});for(const k of['cat','scheme','trustee','q'])if(S[k])h.set(k,S[k]);history.replaceState(null,'','#'+h)};
-const toggle=id=>{const i=S.sel.indexOf(id);if(i>=0)S.sel[i]=null;else{const e=S.sel.indexOf(null);if(e<0){$('tsub').textContent=`You can compare up to ${MAX} funds. Remove one first.`;return}S.sel[e]=id}draw()};
+let noteT;const say=t=>{const n=$('note');n.textContent=t;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,3500)};
+// redraw without the page jumping or the keyboard losing its place
+const keep=(fn,at)=>{const y=at?.getBoundingClientRect().top,k=at?.dataset.k;fn();const n=at&&(at.isConnected?at:k&&document.querySelector(`[data-k="${k}"]`));if(n){if(!n.closest('#bar'))scrollBy(0,n.getBoundingClientRect().top-y);if(n!=document.activeElement&&n.tagName=='BUTTON')n.focus({preventScroll:true})}};
+const toggle=(id,at)=>{const i=S.sel.indexOf(id),f=byId.get(id);
+ if(i<0&&!S.sel.includes(null)){say(`You can compare up to ${MAX} funds. Remove one first.`);return}
+ S.undo=null;$('eg').hidden=true;keep(()=>{if(i>=0)S.sel[i]=null;else S.sel[S.sel.indexOf(null)]=id;draw()},at);
+ say(`${i>=0?'Removed':'Added'} ${f.name}. Comparing ${sel().length} of ${MAX}.`)};
+const cross=()=>{const g=sv('svg',{viewBox:'0 0 12 12','aria-hidden':'true'});g.append(sv('path',{d:'M1 1L11 11M11 1L1 11'}));return g};
+const go=id=>{const e=$(id);e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+
+// ---- the add box: searches every fund, whatever the filters below say
+const hay=new Map(F.map(f=>[f.id,[f.name,f.scheme,short(f.scheme),f.trustee,f.kind,f.cat,/United States/.test(f.cat)?'US USA American':''].join(' ').toLowerCase()]));
+let found=[],act=-1;
+const mark=()=>{[...$('opts').children].forEach((o,i)=>o.classList.toggle('on',i==act));const o=$('opts').children[act];o?$('add').setAttribute('aria-activedescendant',o.id):$('add').removeAttribute('aria-activedescendant');o?.scrollIntoView({block:'nearest'})};
+function menu(open=true){
+ const box=$('add'),was=$('opts').scrollTop;$('menu').hidden=!open;box.setAttribute('aria-expanded',open);if(!open){act=-1;box.removeAttribute('aria-activedescendant');return}
+ const w=box.value.toLowerCase().split(/\s+/).filter(Boolean),P=sel(),like=P.at(-1)?.f,full=P.length==MAX;
+ if(w.length){const inName=f=>w.reduce((n,x)=>n+(f.name.toLowerCase().includes(x)?2:(f.scheme+' '+short(f.scheme)).toLowerCase().includes(x)?2:0),0);
+  found=F.filter(f=>w.every(x=>hay.get(f.id).includes(x))).sort((a,b)=>inName(b)-inName(a)||(a.name+a.scheme).localeCompare(b.name+b.scheme))}
+ else found=(like?F.filter(f=>f.kind==like.kind&&f.cat==like.cat):list()).sort((a,b)=>(b.ann[1]??-1e9)-(a.ann[1]??-1e9));
+ $('mhead').textContent=full?`You have picked ${MAX} of ${MAX}. Remove one to add another.`:w.length?(found.length?`${found.length} match${found.length==1?'':'es'}`:'No fund matches. Try a provider, such as HSBC, or a type, such as bond.'):`${like?like.cat:label()}, highest 5-year return first. Type to search all ${F.length}.`;
+ $('opts').replaceChildren(...found.map((f,i)=>{const on=S.sel.includes(f.id);return el('div',{class:'opt',role:'option',id:'opt'+i,'aria-selected':on,'aria-disabled':full&&!on?'true':null,onclick:()=>{act=i;pickOpt()}},el('span',{},f.name,el('small',{},`${short(f.scheme)}. 5 years ${pct(f.ann[1])} p.a., expenses ${plain(f.fer)}`)),el('span',{class:'st'},on?'Remove':'Add'))}));
+ act=Math.min(act,found.length-1);$('opts').scrollTop=was;
+}
+const pickOpt=()=>{const f=found[act];if(!f)return;const a=act;toggle(f.id);$('add').select();act=a;menu();mark()};
+{
+ const box=$('add');box.onfocus=box.onclick=()=>{if($('menu').hidden)menu()};box.oninput=()=>{act=box.value.trim()?0:-1;menu();$('opts').scrollTop=0;mark()};
+ box.onkeydown=e=>{if(e.key=='Escape'){if($('menu').hidden)box.value='';menu(false)}
+  else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if($('menu').hidden)menu();act=Math.max(0,Math.min(found.length-1,act+(e.key=='ArrowDown'?1:-1)));mark()}
+  else if(e.key=='Enter'){e.preventDefault();if(!$('menu').hidden)pickOpt()}};
+ $('menu').onmousedown=e=>e.preventDefault();
+ box.onblur=()=>{box.value='';menu(false)};
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.add'))menu(false)});
+}
 
 // ---- tooltip
 const tip=(e,title,rows)=>{const t=$('tip');t.replaceChildren(el('strong',{},title),...rows.map(([c,v,n])=>el('div',{},c?el('i',{style:'background:'+c}):null,el('b',{},v),n)));t.hidden=false;
@@ -155,26 +217,35 @@ const tip=(e,title,rows)=>{const t=$('tip');t.replaceChildren(el('strong',{},tit
 const hide=()=>$('tip').hidden=true;
 const ticks=(a,b,n)=>{const r=(b-a)||1,p=10**Math.floor(Math.log10(r/n)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>r/k<=n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(6));return o};
 
+const t=d=>Date.parse(d+'T00:00:00Z')/864e5;
+// month-end prices, with every daily price we hold for the past year on top
+const points=f=>{const m=new Map(D.priceDates.map((d,i)=>[d,f.s[i]]));(f.dp||[]).slice(1).forEach((v,i)=>v!=null&&m.set(D.days[f.dp[0]+i],v));return[...m].filter(x=>x[1]!=null).sort((a,b)=>a[0]<b[0]?-1:1)};
+const names=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
 function line(){
- const g=$('line'),W=g.clientWidth,H=g.clientHeight,L=44,R=34,T=14,B=28,P=sel().filter(x=>x.f.s[N-1]!=null);g.replaceChildren();
- if(!P.length){$('csub').textContent='';g.append(sv('text',{x:W/2,y:H/2,'text-anchor':'middle'},'Pick funds from the table below to chart them.'));return}
+ const g=$('line'),W=g.clientWidth,H=g.clientHeight,L=44,R=W>800?270:34,T=14,B=28,P=sel().filter(x=>x.f.s[N-1]!=null);g.replaceChildren();g.onpointermove=g.onpointerleave=null;
+ if(!P.length){$('csub').textContent='';g.append(sv('text',{x:W/2,y:H/2,'text-anchor':'middle'},'Add a fund in the box above to chart it.'));return}
  // one common start for every line, so the comparison is like for like
- const want=N-1-RANGE[S.range],from=Math.max(want,...P.map(x=>{let i=N-1;while(i>0&&x.f.s[i-1]!=null)i--;return i}));
- $('csub').textContent=`${day(D.priceDates[from])} to ${day(D.priceDates[N-1])}, month-end unit prices, after fees`+(from>want?'. Shortened to the youngest fund picked.':'');
- const V=P.map(x=>x.f.s.slice(from).map(v=>v/x.f.s[from]*100)),n=N-from,lo=Math.min(...V.flat()),hi=Math.max(...V.flat()),pad=(hi-lo)*.06||1;
- const X=i=>L+(n>1?i/(n-1):.5)*(W-L-R),Yy=v=>T+(hi+pad-v)/(hi-lo+2*pad)*(H-T-B);
- for(const t of ticks(lo-pad,hi+pad,5)){g.append(sv('line',{x1:L,x2:W-R,y1:Yy(t),y2:Yy(t),stroke:t==100?'var(--mute)':'var(--line)'}),sv('text',{x:L-8,y:Yy(t)+4,'text-anchor':'end'},t))}
- const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L-R)/95))));for(let i=0;i<n;i+=step)if(X(i)<W-R-30||i==0)g.append(sv('text',{x:X(i),y:H-8,'text-anchor':i?'middle':'start'},mon(D.priceDates[from+i])));
- const ends=P.map((x,k)=>({x,y:Yy(V[k].at(-1))})).sort((a,b)=>a.y-b.y);ends.forEach((e,i)=>{if(i&&e.y<ends[i-1].y+15)e.y=ends[i-1].y+15});
- const over=Math.max(0,ends.at(-1).y-(H-B));ends.forEach(e=>e.y-=over);
- P.forEach((x,k)=>g.append(sv('path',{d:V[k].map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Yy(v).toFixed(1)).join(''),fill:'none',style:`stroke:${x.c}`,'stroke-width':2,'stroke-linejoin':'round'})));
- ends.forEach(e=>g.append(sv('text',{x:W-R+10,y:e.y+4,style:'fill:var(--ink);font-weight:700'},e.x.i+1)));
- const cross=sv('line',{y1:T,y2:H-B,stroke:'var(--ink)',visibility:'hidden'});g.append(cross);
- g.onpointermove=e=>{const b=g.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left-L)/(W-L-R)*(n-1))));cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');
-  tip(e,day(D.priceDates[from+i]),P.map((x,k)=>[x.c,V[k][i].toFixed(1),`${x.i+1}. ${x.f.name}`,V[k][i]]).sort((a,b)=>b[3]-a[3]))};
- g.onpointerleave=()=>{hide();cross.setAttribute('visibility','hidden')};
+ const want=N-1-RANGE[S.range],from=Math.max(want,...P.map(x=>{let i=N-1;while(i>0&&x.f.s[i-1]!=null)i--;return i})),start=D.priceDates[from];
+ const V=P.map(x=>points(x.f).filter(p=>p[0]>=start).map(p=>[p[0],p[1]/x.f.s[from]*100])),grid=[...new Set(V.flat().map(p=>p[0]))].sort(),end=grid.at(-1);
+ const full=P.filter(x=>x.f.dp?.length>30),part=P.filter(x=>x.f.dp&&x.f.dp.length<=30),none=P.filter(x=>!x.f.dp),who=a=>`fund${a.length>1?'s':''} ${names(a.map(x=>x.i+1))}`,all=a=>a.length==P.length?(P.length>1?'all funds':'this fund'):who(a);
+ $('csub').textContent=`${day(start)} to ${day(end)}, after fees. `+[full.length?`Daily prices since ${day(start>D.days[0]?start:D.days[0])} for ${all(full)}`:'',part.length?`month-end plus the latest daily price for ${all(part)}`:'',none.length?`month-end prices to ${day(D.priceDates[N-1])} for ${all(none)}`:''].filter(Boolean).join('; ').replace(/^m/,'M')+'.'+(from>want?' Shortened to the youngest fund picked.':'');
+ const vals=V.flat().map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.06||1,t0=t(start),t1=t(end);
+ const X=d=>L+(t(d)-t0)/(t1-t0||1)*(W-L-R),Yy=v=>T+(hi+pad-v)/(hi-lo+2*pad)*(H-T-B);
+ for(const k of ticks(lo-pad,hi+pad,5)){g.append(sv('line',{x1:L,x2:W-R,y1:Yy(k),y2:Yy(k),stroke:k==100?'var(--mute)':'var(--line)'}),sv('text',{x:L-8,y:Yy(k)+4,'text-anchor':'end'},k))}
+ const [y0,m0]=start.split('-').map(Number),months=Math.max(1,Math.round((t1-t0)/30.4)),step=[1,2,3,6,12,24].find(k=>months/k<=(W-L-R)/80)||36;
+ for(let k=1;k<=months+1;k++){const q=y0*12+m0-1+k,d=`${Math.floor(q/12)}-${String(q%12+1).padStart(2,'0')}-01`;if(d>end||(step>1&&q%step))continue;const x=X(d);if(x<L+16||x>W-R-16)continue;g.append(sv('line',{x1:x,x2:x,y1:H-B,y2:H-B+4,stroke:'var(--mute)'}),sv('text',{x,y:H-8,'text-anchor':'middle'},mon(d)))}
+ const ends=P.map((x,k)=>({x,y:Yy(V[k].at(-1)[1])})).sort((a,b)=>a.y-b.y);ends.forEach((e,i)=>{if(i&&e.y<ends[i-1].y+16)e.y=ends[i-1].y+16});
+ const low=Math.max(0,ends.at(-1).y-(H-B));ends.forEach(e=>e.y-=low);
+ P.forEach((x,k)=>g.append(sv('path',{d:V[k].map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Yy(p[1]).toFixed(1)).join(''),fill:'none',style:`stroke:${x.c}`,'stroke-width':2,'stroke-linejoin':'round'})));
+ ends.forEach(e=>g.append(sv('text',{x:W-R+10,y:e.y+4,style:'fill:var(--ink);font-weight:600'},`${e.x.i+1}`+(R>100?`  ${e.x.f.name.length>34?e.x.f.name.slice(0,33).trim()+'\u2026':e.x.f.name}`:''))));
+ const hair=sv('line',{y1:T,y2:H-B,stroke:'var(--ink)',visibility:'hidden'});g.append(hair);const gx=grid.map(X);
+ g.onpointermove=e=>{const mx=e.clientX-g.getBoundingClientRect().left;let i=0;gx.forEach((x,k)=>{if(Math.abs(x-mx)<Math.abs(gx[i]-mx))i=k});const d=grid[i];hair.setAttribute('x1',gx[i]);hair.setAttribute('x2',gx[i]);hair.setAttribute('visibility','visible');
+  // a fund with no price that day shows its last one, with that price's date
+  tip(e,day(d),P.map((x,k)=>{const p=V[k].filter(q=>q[0]<=d).at(-1);return[x.c,p[1].toFixed(1),`${x.i+1}. ${x.f.name}${p[0]==d?'':` (${day(p[0])})`}`,p[1]]}).sort((a,b)=>b[3]-a[3]))};
+ g.onpointerleave=()=>{hide();hair.setAttribute('visibility','hidden')};
 }
 function scatter(){
+ $('ssub').textContent=`Each dot is a fund: ${label()}. Click a dot to add or remove it. Up and to the left is better.`;
  const g=$('scat'),W=g.clientWidth,H=g.clientHeight,L=48,R=14,T=14,B=42;g.replaceChildren();g.onpointermove=g.onclick=g.onpointerleave=null;
  const ok=f=>f.fer!=null&&f.ann[1]!=null,picked=sel().filter(x=>ok(x.f)),P=[...new Set([...list().filter(ok),...picked.map(x=>x.f)])];
  if(!P.length){g.append(sv('text',{x:W/2,y:H/2,'text-anchor':'middle'},'No fund here has both a fee ratio and a 5-year return.'));return}
@@ -188,10 +259,11 @@ function scatter(){
  const ring=sv('circle',{r:9,fill:'none',stroke:'var(--ink)','stroke-width':2,visibility:'hidden'});g.append(ring);
  const near=e=>{const b=g.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let m=900,r=null;for(const f of P){const d=(X(f.fer)-mx)**2+(Yy(f.ann[1])-my)**2;if(d<m){m=d;r=f}}return r};
  g.onpointermove=e=>{const f=near(e);g.style.cursor=f?'pointer':'';if(!f){hide();ring.setAttribute('visibility','hidden');return}ring.setAttribute('cx',X(f.fer));ring.setAttribute('cy',Yy(f.ann[1]));ring.setAttribute('visibility','visible');tip(e,f.name,[[null,pct(f.ann[1]),'5 years p.a.'],[null,plain(f.fer),'expense ratio'],[null,'',short(f.scheme)]])};
- g.onpointerleave=()=>{hide();ring.setAttribute('visibility','hidden')};g.onclick=e=>{const f=near(e);if(f)toggle(f.id)};
+ g.onpointerleave=()=>{hide();ring.setAttribute('visibility','hidden')};g.onclick=e=>{const f=near(e);if(f)toggle(f.id,g)};
 }
 // ---- fee table: total, its four parts, then costs on top
 const FEE=[['mgt','Total'],['tr','Trustee and custodian'],['em','eMPF Platform'],['sp','Member servicing'],['iv','Investment management'],['gu','Guarantee charge'],['fer','Expense ratio'],['cost','Cost a year on HK$10,000']];
+const PARTS=['tr','em','sp','iv','gu'],C5={tr:1,em:2,sp:3,iv:4,gu:5},said=x=>/\d/.test(x)?x.replace(/^Up to/,'up to').replace(' - ','\u2013')+'%':NA;
 const feeVal=(k,f)=>k=='cost'?(f.fer==null?null:f.fer*100):C[k][1](f);
 // parts are each quoted as a maximum, so they can add up to more than the total
 const over=f=>{const v=f.fees.map(feeNum);return v[0]!=null&&v[1]+v[2]+v[3]+v[4]-v[0]>.0015};
@@ -200,7 +272,21 @@ function feeTable(){
  const rows=[...src].sort((a,b)=>{const x=val(a),y=val(b);return x==null?(y==null?0:1):y==null?-1:(x<y?-1:x>y?1:0)*S.feeDir}),cap=S.feeAll?rows.length:15;
  for(const b of $('feeset').children)b.setAttribute('aria-pressed',b.textContent==S.feeSet);
  $('feesub').textContent=`% a year. ${pick?'The funds you picked':label()} (${rows.length}). Click a column to sort.`;
+ for(const b of $('feeview').children)b.setAttribute('aria-pressed',b.textContent==S.feeView);
+ const bars=S.feeView=='Bars',by=k=>{S.feeSort==k?S.feeDir*=-1:(S.feeSort=k,S.feeDir=1);feeTable()},arrow=k=>S.feeSort==k?(S.feeDir>0?' \u2191':' \u2193'):'';
+ $('fees').className=bars?'bars':'';$('feekey').hidden=!bars;$('shade').hidden=bars;$('feesub').textContent=`% a year. ${pick?'The funds you picked':label()} (${rows.length}). ${bars?'Click a part or a column to sort by it.':'Click a column to sort.'}`;
  const h=(k,n,c)=>el('th',{scope:'col',class:c,'aria-sort':S.feeSort==k?(S.feeDir>0?'ascending':'descending'):null},el('button',{onclick:()=>{S.feeSort==k?S.feeDir*=-1:(S.feeSort=k,S.feeDir=1);feeTable()}},n+(S.feeSort==k?(S.feeDir>0?' \u2191':' \u2193'):'')));
+ if(bars){
+  const num=(k,f)=>feeVal(k,f)||0,sum=f=>PARTS.reduce((a,k)=>a+num(k,f),0),top=Math.max(.1,...rows.slice(0,cap).map(f=>Math.max(sum(f),num('mgt',f),num('fer',f))))*1.02,room=$('fees').parentElement.clientWidth,bw=room>800?room-650:room-20;
+  $('feekey').replaceChildren(...PARTS.map((k,i)=>el('button',{'data-k':'fk'+k,'aria-pressed':S.feeSort==k,onclick:e=>keep(()=>by(k),e.currentTarget)},el('i',{style:`background:var(--f${i+1})`}),FEE.find(x=>x[0]==k)[1]+arrow(k))),el('span',{},el('i',{class:'er'}),'Expense ratio, the actual cost last year'),el('span',{},el('i',{class:'tot'}),'Stated total, where the parts exceed it'));
+  const [hd,bd]=$('fees').children,n0=h('name','Fund');n0.style.textAlign='left';
+  hd.replaceChildren(el('tr',{},n0,el('th',{class:'b',scope:'col'},el('span',{},'0%'),el('span',{},(top/1.02).toFixed(2)+'%')),h('mgt','Management fee'),h('fer','Expense ratio'),h('cost','Per HK$10,000','c')));
+  bd.replaceChildren(...(rows.length?rows.slice(0,cap).map(f=>{
+   const show=e=>tip(e,f.name,[...PARTS.filter(k=>num(k,f)).map(k=>[`var(--f${PARTS.indexOf(k)+1})`,said(f.fees[C5[k]]),FEE.find(x=>x[0]==k)[1]]),[null,said(f.fees[0]),'stated management fee'],[null,plain(f.fer),'expense ratio']]);
+   const bar=el('div',{class:'bar',onpointermove:show,onpointerdown:show,onpointerleave:hide},...PARTS.map((k,i)=>{const v=num(k,f);return v?el('span',{style:`width:${v/top*100}%;background:var(--f${i+1});color:var(--g${i+1})`},v/top*bw>8+7.5*String(v).length?String(v):''):null}),
+    over(f)?el('i',{class:'tot',style:`left:${num('mgt',f)/top*100}%`}):null,f.fer!=null?el('i',{class:'er',style:`width:${f.fer/top*100}%`}):null);
+   return el('tr',{},el('td',{class:'n'},f.name+(over(f)?' \u2021':''),el('small',{},short(f.scheme))),el('td',{class:'b'},bar),el('td',{class:'v'},el('small',{},'Fee'),said(f.fees[0])),el('td',{class:'v'},el('small',{},'Expense ratio'),plain(f.fer)),el('td',{class:'c'},f.fer==null?NA:'HK$'+(f.fer*100).toFixed(0)))}):[el('tr',{},el('td',{colspan:5},pick?'No funds picked yet.':'Nothing matches these filters.'))]));
+ }else{
  const nm=h('name','Fund');nm.style.textAlign='left';
  const [hd,bd]=$('fees').children;
  hd.replaceChildren(el('tr',{class:'g'},el('th',{class:'e'}),el('th',{colspan:5,scope:'colgroup',class:'sep'},'Management fee: total, then what it pays for'),el('th',{class:'sep',scope:'colgroup'},'On top'),el('th',{colspan:2,scope:'colgroup',class:'sep'},'Actual cost last year')),el('tr',{},nm,...FEE.map(([k,n])=>h(k,n,/mgt|gu|fer/.test(k)?'sep':null))));
@@ -210,9 +296,9 @@ function feeTable(){
   if(k=='cost')return el('td',{class:c},'HK$'+v.toFixed(0));
   const part=i>0&&i<6,sh=part?`background:color-mix(in srgb,var(--s1) ${Math.min(45,v/1*45).toFixed(0)}%,var(--bg))`:'background:var(--bg)',raw=k=='fer'?plain(v):f.fees[i];
   if(k=='fer')return el('td',{class:c,style:sh},raw);
-  return el('td',{class:c,style:sh},/^Up to/.test(raw)?el('small',{class:'u'},'up to '+raw.slice(6)+'%'):raw.replace(' - ','\u2013')+'%')}))):[el('tr',{},el('td',{colspan:9},pick?'No funds picked yet.':'Nothing matches these filters.'))]));
+  return el('td',{class:c,style:sh},/^Up to/.test(raw)?el('small',{class:'u'},'up to '+raw.slice(6)+'%'):raw.replace(' - ','\u2013')+'%')}))):[el('tr',{},el('td',{colspan:9},pick?'No funds picked yet.':'Nothing matches these filters.'))]));}
  $('feemore').hidden=rows.length<=15;$('feemore').textContent=S.feeAll?'Show fewer':`Show all ${rows.length}`;
- const n=rows.filter(over).length;$('feeoff').textContent=n?`\u2021 The parts add up to more than the stated total for ${n} of these funds, as published by MPFA, usually because each part is quoted as a maximum. Use the total.`:'';
+ const n=rows.filter(over).length;$('feeoff').textContent=n?`\u2021 The parts add up to more than the stated total for ${n} of these funds, as published by MPFA, usually because each part is quoted as a maximum. ${S.feeView=='Bars'?'Their bars run past the stated total, which is marked with a line.':''} Use the total.`:'';
 }
 function draw(){
  remember();hide();
@@ -223,65 +309,75 @@ function draw(){
  // snapshot of the filter
  const r5=l.map(f=>f.ann[1]).filter(x=>x!=null),fe=l.map(f=>f.fer).filter(x=>x!=null),r1=l.map(f=>f.ann[0]).filter(x=>x!=null),rng=(a,f)=>a.length?`${f(Math.min(...a))} to ${f(Math.max(...a))}`:'';
  $('snap').replaceChildren(...[[l.length,'fund'+(l.length==1?'':'s')+' and classes shown',`${new Set(l.map(f=>f.scheme)).size} schemes`],[plain(med(fe)),'median expense ratio',rng(fe,plain)],[pct(med(r1)),'median 1-year return',rng(r1,pct)],[pct(med(r5)),'median 5-year return p.a.',rng(r5,pct)]].map(x=>el('div',{},el('b',{},String(x[0])),el('span',{},x[1]),el('span',{},x[2]))));
- $('chips').replaceChildren(...P.map(x=>el('div',{class:'chip'},el('span',{class:'key',style:`background:color-mix(in srgb,${x.c} 78%,#000)`},String(x.i+1)),el('span',{},x.f.name,el('small',{},short(x.f.scheme))),el('button',{'aria-label':'Remove '+x.f.name,onclick:()=>toggle(x.f.id)},'Remove'))),P.length?el('button',{onclick:()=>{S.sel.fill(null);draw()}},'Remove all'):'');
+ const xb=(x,k)=>el('button',{class:'x','data-k':k+x.f.id,'aria-label':'Remove '+x.f.name,title:'Remove',onclick:e=>toggle(x.f.id,e.currentTarget)},cross()),key=x=>el('span',{class:'key',style:`background:color-mix(in srgb,${x.c} 78%,#000)`},String(x.i+1));
+ $('chips').replaceChildren(...P.map(x=>el('div',{class:'chip',title:`${x.f.name}, ${short(x.f.scheme)}`},key(x),el('span',{},el('b',{},x.f.name),el('small',{},short(x.f.scheme))),xb(x,'c'))),
+  P.length>1?el('button',{onclick:()=>{S.undo=[...S.sel];S.sel.fill(null);$('eg').hidden=true;draw()}},'Remove all'):'',P.length?'':el('span',{class:'mute'},'No funds picked yet.'),!P.length&&S.undo?el('button',{onclick:()=>{S.sel=S.undo;S.undo=null;draw()}},'Undo'):'');
  // comparison
  const t=$('cmp');t.replaceChildren();
  if(P.length){
-  t.append(el('thead',{},el('tr',{},el('td',{}),...P.map(x=>el('th',{scope:'col'},`${x.i+1}. ${x.f.name}`)))));
+  t.append(el('thead',{},el('tr',{},el('td',{}),...P.map(x=>el('th',{scope:'col'},key(x),x.f.name,xb(x,'t'))))));
   const b=el('tbody');t.append(b);
   const text=(n,g)=>b.append(el('tr',{},el('th',{scope:'row'},n),...P.map(x=>el('td',{style:'white-space:normal'},g(x.f)))));
-  text('Scheme',f=>short(f.scheme));text('Fund type',f=>f.cat==f.kind?f.kind:catOf(f));
-  for(const g in GROUPS){b.append(el('tr',{class:'grp'},el('th',{colspan:P.length+1},g)));
-   for(const k of GROUPS[g]){const[n,v,fm,dir]=C[k],a=P.map(x=>v(x.f)),ok=a.filter(x=>x!=null),best=dir&&ok.length>1&&new Set(ok).size>1?(dir>0?Math.max(...ok):Math.min(...ok)):null;
+  text('Scheme',f=>short(f.scheme));text('Fund type',f=>f.cat);
+  for(const g in GROUPS){const show=GROUPS[g].filter(k=>(S.full||KEY.has(k))&&(g!='From daily prices'||P.some(x=>x.f.d)));if(!show.length)continue;b.append(el('tr',{class:'grp'},el('th',{colspan:P.length+1},el('span',{style:'position:sticky;left:10px'},g))));
+   for(const k of show){const[n,v,fm,dir]=C[k],a=P.map(x=>v(x.f)),ok=a.filter(x=>x!=null),best=dir&&ok.length>1&&new Set(ok).size>1?(dir>0?Math.max(...ok):Math.min(...ok)):null;
     b.append(el('tr',{},el('th',{scope:'row'},n),...P.map((x,i)=>el('td',{},best!=null&&a[i]===best?el('mark',{},String(fm(a[i],x.f))):String(fm(a[i],x.f))))))}}
- }else t.append(el('tbody',{},el('tr',{},el('td',{},'No funds picked yet. Use Add in the table below.'))));
+ }else t.append(el('tbody',{},el('tr',{},el('td',{},'No funds picked yet. Search in the box at the top, or click funds in the list below.'))));
+ $('full').hidden=!P.length;$('full').textContent=S.full?'Show key figures only':'Show all figures';
  // table
  const ks=VIEWS[S.view];if(!ks.includes(S.sort)&&S.sort!='name')S.sort=ks[0],S.dir=1;
  const val=S.sort=='name'?f=>f.name+f.scheme:C[S.sort][1],rows=[...l].sort((a,b)=>{const x=val(a),y=val(b);return x==null?(y==null?0:1):y==null?-1:(x<y?-1:x>y?1:0)*S.dir});
  const h=(k,n)=>el('th',{scope:'col','aria-sort':S.sort==k?(S.dir>0?'ascending':'descending'):null},el('button',{onclick:()=>{S.sort==k?S.dir*=-1:(S.sort=k,S.dir=k=='name'||C[k][3]==-1?1:-1);draw()}},n+(S.sort==k?(S.dir>0?' \u2191':' \u2193'):'')));
- $('cols').replaceChildren(el('tr',{},el('th',{},el('span',{style:'padding:6px 10px'},'')),h('name','Fund'),el('th',{style:'text-align:left;padding:6px 10px'},'Type'),...ks.map(k=>h(k,C[k][0]))));
- $('cols').querySelectorAll('th')[1].style.textAlign='left';
- const cap=S.all?rows.length:40;
- $('rows').replaceChildren(...rows.slice(0,cap).map(f=>{const on=S.sel.includes(f.id);return el('tr',{},el('td',{},el('button',{class:'pick',style:'width:auto;padding:0 10px','aria-pressed':on,'aria-label':(on?'Remove ':'Add ')+f.name,onclick:()=>toggle(f.id)},on?'Added':'Add')),el('td',{class:'n'},f.name+(f.bad?' \u2020':''),el('small',{},short(f.scheme))),el('td',{class:'t'},f.cat),...ks.map(k=>el('td',{},String(C[k][2](C[k][1](f),f)))))}));
- $('ttitle').textContent=`${label()} (${l.length})`;$('tsub').textContent=l.length?'Click a column to sort. Returns are net of fees.':'Nothing matches these filters.';
- $('more').hidden=rows.length<=40;$('more').textContent=S.all?'Show fewer':`Show all ${rows.length}`;
+ const many=new Set(l.map(f=>f.cat)).size>1;
+ $('cols').replaceChildren(el('tr',{},el('th',{},el('span',{style:'padding:6px 10px'},'')),h('name','Fund'),many?el('th',{class:'t',style:'text-align:left;padding:6px 10px'},'Type'):null,...ks.map(k=>h(k,C[k][0]))));
+ {const n=$('cols').querySelectorAll('th')[1];n.style.textAlign='left';n.classList.add('stick')}
+ const cap=S.all?rows.length:20;
+ $('rows').replaceChildren(...rows.slice(0,cap).map(f=>{const on=S.sel.includes(f.id);return el('tr',{class:on?'on':null,onclick:e=>{if(!String(getSelection()))toggle(f.id,e.currentTarget.querySelector('.pick'))}},el('td',{},el('button',{class:'pick','data-k':'r'+f.id,'aria-pressed':on,'aria-label':(on?'Remove ':'Add ')+f.name},on?'Added':'Add')),el('td',{class:'n stick'},f.name+(f.bad?' \u2020':''),el('small',{},short(f.scheme))),many?el('td',{class:'t'},f.cat):null,...ks.map(k=>el('td',{},String(C[k][2](C[k][1](f),f)))))}));
+ if(!l.length)$('rows').append(el('tr',{style:'cursor:default'},el('td',{colspan:ks.length+2,style:'white-space:normal'},el('p',{style:'margin:8px 0'},`Nothing matches ${label()}.`),S.pre!='All funds'&&S.q?el('button',{onclick:()=>{S.pre='All funds';draw()}},'Search all funds instead'):el('button',{onclick:()=>$('reset').click()},'Clear filters'))));
+ $('reset').hidden=label()=='All funds';
+ $('ttitle').textContent=`${label()} (${l.length})`;$('tsub').textContent=l.length?'Click a fund to add or remove it. Click a column to sort. Returns are after fees; p.a. means per year.':'';
+ $('more').hidden=rows.length<=20;$('more').textContent=S.all?'Show fewer':`Show all ${rows.length}`;
  feeTable();line();scatter();
 }
 // ---- controls
 const seg=(id,o,k)=>$(id).append(...Object.keys(o).map(n=>el('button',{onclick:()=>{S[k]=n;if(k=='pre'){S.cat='';$('fcat').value='';S.all=false}draw()}},n)));
 seg('preset',PRE,'pre');seg('range',RANGE,'range');seg('view',VIEWS,'view');
-$('feeset').append(...['Current filter','Picked funds'].map(n=>el('button',{onclick:()=>{S.feeSet=n;feeTable()}},n)));$('feemore').onclick=()=>{S.feeAll=!S.feeAll;feeTable()};
+$('feeset').append(...['Filtered funds','Picked funds'].map(n=>el('button',{onclick:()=>{S.feeSet=n;feeTable()}},n)));$('feeview').append(...['Bars','Figures'].map(n=>el('button',{onclick:()=>{S.feeView=n;feeTable()}},n)));$('feemore').onclick=()=>{S.feeAll=!S.feeAll;feeTable()};
 const fill=(id,k,vals,name=x=>x)=>{const s=$(id);s.append(el('option',{value:''},'All'),...[...new Set(vals)].sort().map(v=>el('option',{value:v},name(v))));s.value=S[k];if(s.selectedIndex<0)s.value=S[k]='';s.onchange=()=>{S[k]=s.value;if(k=='cat'&&s.value)S.pre='All funds';draw()}};
-fill('fcat','cat',F.map(catOf),x=>x.replace(/^(.*) \u2013 \1$/,'$1'));fill('fscheme','scheme',F.map(f=>f.scheme),short);fill('ftrustee','trustee',F.map(f=>f.trustee));
+fill('fcat','cat',F.map(catOf),x=>x.split(' \u2013 ').slice(1).join(' \u2013 '));
+{const s=$('fcat'),v=s.value;for(const k of[...new Set(F.map(f=>f.kind))].sort()){const g=el('optgroup',{label:k});g.append(...[...s.options].filter(o=>o.value.startsWith(k+' \u2013 ')));s.append(g)}s.value=v}fill('fscheme','scheme',F.map(f=>f.scheme),short);fill('ftrustee','trustee',F.map(f=>f.trustee));
 $('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;draw()};
 $('reset').onclick=()=>{Object.assign(S,{pre:'All funds',cat:'',scheme:'',trustee:'',q:''});for(const i of['fcat','fscheme','ftrustee','q'])$(i).value='';draw()};
+$('full').onclick=()=>{S.full=!S.full;draw()};$('see').onclick=()=>go('compare');new IntersectionObserver(([e])=>$('see').hidden=e.isIntersecting).observe($('compare'));$('moref').onclick=()=>{const o=$('sels').classList.toggle('open');$('moref').setAttribute('aria-expanded',o);$('moref').textContent=o?'Fewer filters':'More filters'};
+for(const a of document.querySelectorAll('nav a'))a.onclick=e=>{e.preventDefault();go(a.dataset.to)};
 $('more').onclick=()=>{S.all=!S.all;draw()};
 $('csv').onclick=()=>{const ks=Object.keys(C),q=x=>{x=String(x??'');return/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
  const out=[['Scheme','Fund','Trustee','Type',...ks.map(k=>C[k][0]),'Daily price date',...D.priceDates.map(d=>'Price '+d)],...list().map(f=>[f.scheme,f.name,f.trustee,catOf(f),...ks.map(k=>['mgt','tr','em','sp','iv','gu'].includes(k)?C[k][2](0,f):C[k][1](f)),f.d?.[0],...f.s])].map(r=>r.map(q).join(',')).join('\n');
  const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'})),download:`mpf-funds-${D.asOf}.csv`});a.click();URL.revokeObjectURL(a.href)};
 // ---- fixed text that depends on the data
 const daily=F.filter(f=>f.d),newest=daily.map(f=>f.d[0]).sort().at(-1),schemes=new Set(F.map(f=>f.scheme)).size;
-$('intro').textContent=`Returns, fees and risk for all ${F.length} constituent funds and unit classes in Hong Kong\u2019s ${schemes} MPF schemes. Official figures as of ${day(D.asOf)}`+(newest?`; daily prices to ${day(newest)} for ${daily.length} funds.`:'.');
+$('intro').textContent=`Returns, fees and risk for all ${F.length} constituent funds and unit classes in Hong Kong\u2019s ${schemes} MPF schemes. Official returns and fees as of ${day(D.asOf)}`+(newest?`; daily prices to ${day(newest)} for ${daily.length} funds.`:'.');
 const age=Math.floor((Date.now()-new Date(D.status.checked+'T00:00:00+08:00'))/864e5);if(age>7){$('stale').hidden=false;$('stale').textContent=`This page was last refreshed on ${day(D.status.checked)}, ${age} days ago.`}
 const li=x=>el('li',{},...[].concat(x)),link=(t,h)=>el('a',{href:h},t);
 $('notes').append(
  el('div',{},el('h2',{},'Where the figures come from'),el('ul',{},
   li(['Returns, fees, risk class and fund size: ',link('MPFA MPF Fund Platform','https://mfp.mpfa.org.hk/eng/mpp_list.jsp'),`, as of ${day(D.asOf)}.`]),
   li(['Charts: ',link('MPFA monthly unit prices','https://www.mpfa.org.hk/en/info-centre/fund-information/monthly-fund-price/monthly-unit-prices-of-mpf-constituent-funds'),`, ${mon(D.priceDates[0])} to ${mon(D.priceDates[N-1])}.`]),
-  ...Object.entries(D.status.daily).map(([n,s])=>li(`Daily prices, ${n}: `+(s.ok?`${s.funds} prices, ${day(s.date)}.`:'not available at the last refresh.'))),
+  ...Object.entries(D.status.daily).map(([n,s])=>li(`Daily prices, ${n}: `+(s.ok?`${s.funds} funds, latest ${day(s.date)}.`:'not available at the last refresh.'))),
   li(`Last refreshed ${day(D.status.checked)}.`))),
  el('div',{},el('h2',{},'How to read them'),el('ul',{},
   li('* Calculated here from unit prices, not published by MPFA.'),
   li(`${D.checks.toLocaleString('en')} published returns were compared with returns implied by the unit prices. ${D.flagged} funds differ by more than rounding and carry a \u2020. Use MPFA\u2019s published return for those, not the chart.`),
   li('The expense ratio covers each fund\u2019s last financial year, so it can lag recent fee changes.'),
+  li(`${D.monthEndChecks.toLocaleString('en')} daily prices that fall on a month-end were compared with MPFA\u2019s price for that day. A fund whose prices disagree is shown with month-end prices only.`),
   li('Fund risk indicator is the annualised standard deviation of monthly returns over three years.'),
   li('Some funds changed name, manager or mandate during the period. MASS Asian Bond Fund was Asian Balanced Fund until April 2023.'))),
  el('div',{},el('h2',{},'What is missing'),el('ul',{},
-  li('Daily prices cover only trustees whose sites publish them openly. Other funds update monthly, when MPFA does.'),
+  li('Daily prices cover only trustees whose sites publish them openly. Other funds update monthly, when MPFA does. BEA shows only its latest price, so its daily history starts on 22 Dec 2026.'),
   li('n.a. means the source gives no figure, usually because the fund is too new.'),
   li(`${F.filter(f=>f.s[N-1]==null).length} funds have no current unit price and cannot be charted: ${F.filter(f=>f.s[N-1]==null).map(f=>f.name).join(', ')}.`),
   li('Past performance does not predict future returns. This page is information, not investment advice.'))));
-let raf;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{line();scatter()})});draw();ro.observe($('line'));ro.observe($('scat'));
+let raf;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{line();scatter();feeTable()})});draw();ro.observe($('line'));ro.observe($('scat'));
 }
 </script>
 </body>

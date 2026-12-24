@@ -1,4 +1,5 @@
 """Turn the reconciled data into one self-contained page, docs/index.html."""
+import datetime as dt
 import json
 import math
 import statistics
@@ -33,8 +34,15 @@ def metrics(s, last):
     return out
 
 
-def build(root, table, funds, store, status):
+def days_between(a, b):
+    return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
+
+
+def build(root, table, funds, store, status, checks):
     keys = sorted(store)
+    newest = max((max(f["daily"]) for f in funds if "daily" in f), default=None)
+    since = newest and f"{int(newest[:4]) - 1}{newest[4:7]}-01"      # daily points for the past year, months before
+    days = sorted({d for f in funds for d in f.get("daily", {}) if d >= since})
     last = keys[-1]
     out = []
     for f in funds:
@@ -46,10 +54,22 @@ def build(root, table, funds, store, status):
                    dis="Default Investment Strategy" in f["type"], bad=bool(f["bad"]),
                    s=[s.get(k) for k in keys], **metrics(s, last))
         if d:
-            row["d"] = [d["date"], d["price"], round((d["price"] / s[last] - 1) * 100, 2)]
+            new = max(d)
+            past = sorted(d)
+            ratio = lambda base: round((d[new] / base - 1) * 100, 2) if base else None
+            dec = f"{int(new[:4]) - 1}-12"
+            year = f"{int(new[:4]) - 1}{new[4:]}"         # same day a year earlier, or the last price before it
+            before = [x for x in past if x <= year]
+            old = d[before[-1]] if before and days_between(before[-1], year) <= 7 else None
+            prev = d[past[-2]] if len(past) > 1 and days_between(past[-2], new) <= 7 else None
+            # date, price, since month-end, one day, year to date, one year
+            row["d"] = [new, d[new], ratio(s[last]), ratio(prev), ratio(s.get(dec)), ratio(old)]
+            line = [d.get(x) for x in days]
+            at = next(i for i, x in enumerate(line) if x)
+            row["dp"] = [at] + line[at:]
         out.append(row)
     data = {"asOf": table["asOf"], "years": table["years"], "priceDates": [store[k]["date"] for k in keys],
-            "status": status, "checks": sum(f["checks"] for f in funds),
+            "days": days, "monthEndChecks": checks, "status": status, "checks": sum(f["checks"] for f in funds),
             "flagged": sum(bool(f["bad"]) for f in funds), "funds": out}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = (root / "template" / "index.html").read_text().replace("/*DATA*/null", blob)

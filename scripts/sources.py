@@ -1,4 +1,5 @@
 """Fetch and parse the public sources. No derived numbers here: only what each source states."""
+import concurrent.futures
 import html as htmllib
 import http.cookiejar
 import io
@@ -131,33 +132,43 @@ def parse_prices(raw, y, m):
     return {"date": f"{y}-{m:02d}-{int(d[1]):02d}", "rows": rows}
 
 
-# ---------- trustees' daily prices: each returns [(scheme, fund, date, price)] ----------
-def daily_bct():
-    base = "https://www.bcthk.com/bin/servlet/"
+# ---------- trustees' daily prices ----------
+# Each takes the dates wanted (newest first) and returns [(scheme, fund, date, price)].
+# A source that only shows its latest price ignores the dates.
+BCT = "https://www.bcthk.com/bin/servlet/"
+
+
+def bct_dates():
+    """Valuation dates for about the past year, newest first."""
+    return json.loads(get(BCT + "fundDate?lang=en"))["data"]
+
+
+def each(fn, jobs):
+    """Run a few requests at a time: quick enough for a backfill, light on the site."""
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        return [row for rows in ex.map(lambda j: fn(*j), jobs) for row in rows]
+
+
+def daily_bct(dates):
     schemes = [(x["fundSchemeInfoId"], x["name"]) for x in
-               json.loads(get(base + "fundschemainfolist?lang=en&page=list"))["data"]
+               json.loads(get(BCT + "fundschemainfolist?lang=en&page=list"))["data"]
                if x["fundSchemeInfoId"] != "orso"]
-    dates = json.loads(get(base + "fundDate?lang=en"))["data"][:3]
-    out = []
-    for sid, scheme in schemes:
-        best = []
-        for d in dates:    # the newest date can be part-filled, so keep the fullest recent one
-            data = json.loads(get(base + f"fundInformation?lang=en&schemaInfoId={sid}&date={d}"))["data"] or {}
-            rows = []
-            for f in data.get("fundInformationList", []):
-                p = f.get("fundPerformanceDetail") or {}
-                if num(p.get("price") or "") and p.get("priceDate"):
-                    rows.append((scheme, clean(f["name"]), f.get("unitClass", ""), p["priceDate"], num(p["price"])))
-            # unit classes share one fund name, so add the class wherever the name repeats
-            names = [r[1] for r in rows]
-            rows = [(a, f"{n} - Class {c}" if names.count(n) > 1 else n, dd, pp) for a, n, c, dd, pp in rows]
-            if len(rows) > len(best):
-                best = rows
-        out += best
-    return out
+
+    def one(sid, scheme, d):
+        data = json.loads(get(BCT + f"fundInformation?lang=en&schemaInfoId={sid}&date={d}"))["data"] or {}
+        funds = data.get("fundInformationList", [])
+        names = [clean(f["name"]) for f in funds]     # unit classes share one name, so add the class
+        out = []
+        for f, n in zip(funds, names):
+            p = f.get("fundPerformanceDetail") or {}
+            if num(p.get("price") or "") and p.get("priceDate"):
+                out.append((scheme, f"{n} - Class {f.get('unitClass', '')}" if names.count(n) > 1 else n,
+                            p["priceDate"], num(p["price"])))
+        return out
+    return each(one, [(sid, scheme, d) for d in dates for sid, scheme in schemes])
 
 
-def daily_bea():
+def daily_bea(dates):
     doc = lxml.html.fromstring(get("https://www.hkbea.com/cgi-bin/rate_mpfcfp.jsp?language=en"))
     text = clean(doc.text_content())
     m = re.search(r"as at:\s*(\d\d)/(\d\d)/(\d{4})", text)
@@ -172,61 +183,57 @@ def daily_bea():
     return out
 
 
-def daily_chinalife():
-    d = json.loads(get("https://onepartner.chinalife.com.hk/prod-api/fundInformation/getLastestFundPriceList?effDate="))
-    return [("China Life MPF Master Trust Scheme", x["enNm"], x["effDate"], x["bidPrice"]) for x in d["data"]]
+def daily_chinalife(dates):
+    def one(d):
+        r = json.loads(get("https://onepartner.chinalife.com.hk/prod-api/fundInformation/getLastestFundPriceList?effDate=" + d))
+        return [("China Life MPF Master Trust Scheme", x["enNm"], x["effDate"], x["bidPrice"]) for x in r["data"] or []]
+    return each(one, [(d,) for d in dates])
 
 
-def daily_haitong():
-    t = clean(lxml.html.fromstring(get("https://www.htisec.com/asm/en/mpf.jsp?type=1")).text_content())
-    out = []
-    mon = {m: i + 1 for i, m in enumerate(MONTHS)}
-    for m in re.finditer(r"(Haitong [A-Z0-9][\w &-]*? Fund) Constituent Funds(.*?)As of (\d+) (\w{3}) (\d{4})", t):
-        date = f"{m[5]}-{mon[m[4].lower()]:02d}-{int(m[3]):02d}"
-        for k, p in re.findall(r"Class ([AT]) Issue Price ([\d.]+)", m[2]):
-            out.append(("Haitong MPF Retirement Fund", f"{m[1]} - Class {k}", date, float(p)))
-    return out
-
-
-def daily_bocpt():
+def daily_bocpt(dates):
     out = []
     for path, scheme in (("easy-choice-mpf", "BOC-Prudential Easy-Choice Mandatory Provident Fund Scheme"),
                          ("my-choice-mpf", "My Choice Mandatory Provident Fund Scheme")):
         op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         page = lxml.html.fromstring(get(f"https://www.bocpt.com/homepage/en/{path}/fund-price-enquiry/", opener=op))
         form = page.xpath("//form[contains(@action,'FundPriceEnquiry')]")[0]
-        body = urllib.parse.urlencode(dict(form.form_values())).encode()
-        res = get("https://www.bocpt.com" + form.get("action"), body,
-                  {"X-Requested-With": "XMLHttpRequest"}, op).decode("utf-8")
-        d = json.loads(json.loads(res))
-        date = d["Table"][0]["price_date"]
-        out += [(scheme, clean(htmllib.unescape(x["fund_name"])), date, num(x["bid_price"])) for x in d["Table1"]]
-    return out
+        for d in dates:
+            body = urllib.parse.urlencode({**dict(form.form_values()), "StartDate": "/".join(d.split("-")[::-1])}).encode()
+            r = json.loads(json.loads(get("https://www.bocpt.com" + form.get("action"), body,
+                                          {"X-Requested-With": "XMLHttpRequest"}, op).decode("utf-8")))
+            day = r["Table"][0]["price_date"]
+            out += [(scheme, clean(htmllib.unescape(x["fund_name"])), day, num(x["bid_price"])) for x in r["Table1"]]
+    return [x for x in out if x[3]]
 
 
-def daily_aia():
-    rows = json.loads(get("https://www3.aia-pt.com.hk/common_ws/aiapt/FundPrice/getFundPriceList/mpf"))
-    out = []
-    for x in rows:
-        d, p = x["valutationDate"], num(x["unitPrice"] or "")
-        if p and re.fullmatch(r"\d{8}", d or ""):
-            out.append((x["scheme"], clean(htmllib.unescape(x["constituentFund"])), f"{d[:4]}-{d[4:6]}-{d[6:]}", p))
-    return out
+def daily_aia(dates):
+    base = "https://www3.aia-pt.com.hk/common_ws/aiapt/FundPrice/"
+    iso = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"
+    rows = json.loads(get(base + "getFundPriceList/mpf"))
+    out = [(x["scheme"], clean(htmllib.unescape(x["constituentFund"])), iso(x["valutationDate"]), num(x["unitPrice"] or ""))
+           for x in rows]
+    if set(dates) - {x[2] for x in out}:      # past prices come one fund at a time
+        def one(x):
+            t = get(base + "getFundDetails/" + x["fundCode"]).decode("utf-8")
+            return [(x["scheme"], clean(htmllib.unescape(x["constituentFund"])), iso(d), num(p))
+                    for p, d in re.findall(r'"price":"([\d.]+)","pdate":"(\d{8})"', t) if iso(d) in dates]
+        out += each(one, [(x,) for x in rows])
+    return [x for x in out if x[3]]
 
 
-def daily_bcom():
-    # A 5 MB script holding years of prices, newest first: the start is all we need.
+def daily_bcom(dates):
+    # A 5 MB script holding 26 years of prices, newest first: read only as far back as needed.
     t = get("https://www.bocomtrust.com.hk/BankCommSite/shtml/trust/tw/trust/js/pricedata.js",
-            limit=60_000).decode("utf-8", "ignore")
+            limit=60_000 + 1_300 * len(dates)).decode("utf-8", "ignore")
     codes, names = (re.findall(r'"([^"]*)"', re.search(v + r" = new Array\((.*?)\);", t, re.S)[1])
                     for v in ("fundcode", "fundEngName"))
     if len(codes) != len(names):
         raise ValueError(f"{len(codes)} codes but {len(names)} names")
-    date = re.search(r'pricedate\[0\]\s*=\s*"(\d{4}-\d\d-\d\d)"', t)[1]
-    bids = dict(re.findall(rf'bidprice\["{date}-(\w+)"\]\s*=\s*"([\d.]+)"', t))
-    return [("BCOM Joyful Retirement MPF Scheme", clean(n), date, float(bids[c]))
-            for c, n in zip(codes, names) if c in bids]
+    name = dict(zip(codes, names))
+    return [("BCOM Joyful Retirement MPF Scheme", clean(name[c]), d, float(p))
+            for d, c, p in re.findall(r'bidprice\["(\d{4}-\d\d-\d\d)-(\w+)"\]\s*=\s*"([\d.]+)"', t)
+            if d in dates and c in name]
 
 
 DAILY = {"AIA": daily_aia, "BCOM": daily_bcom, "BCT": daily_bct, "BEA": daily_bea, "China Life": daily_chinalife,
-         "Haitong": daily_haitong, "BOCI-Prudential": daily_bocpt}
+         "BOCI-Prudential": daily_bocpt}
