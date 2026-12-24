@@ -166,14 +166,29 @@ def main():
     if offline:
         table = load("fund_table.json", None)
     else:
-        table = sources.fund_table()
-        old = load("fund_table.json", None)
+        # MPFA's site is sometimes unreachable. Its figures change monthly, so carry on with the last good
+        # copy and say so on the page. A page that loads but looks wrong still stops the update.
+        old, reached = load("fund_table.json", None), True
+        try:
+            table = sources.fund_table()
+        except OSError as e:
+            if not old:
+                raise
+            table, reached = old, False
+            print("MPFA fund table unreachable, using the saved copy:", repr(e), file=sys.stderr)
         if len(table["funds"]) < 0.9 * len(old["funds"] if old else [0] * 400):
             raise SystemExit(f"MPFA table shrank to {len(table['funds'])} rows; keeping the previous data")
         save("fund_table.json", table)
-        store = fetch_prices(store, today)
+        try:
+            store = fetch_prices(store, today)
+        except OSError as e:
+            if not store:
+                raise
+            store, reached = dict(sorted(store.items())), False
+            print("MPFA price files unreachable, using the saved copy:", repr(e), file=sys.stderr)
         save("monthly_prices.json", store)
-        status = {"checked": today.isoformat(), "daily": {}}
+        status = {"checked": today.isoformat(), "daily": {},
+                  "mpfa": today.isoformat() if reached else status.get("mpfa", status.get("checked"))}
         try:
             days = sources.bct_dates()
         except Exception:                   # any recent weekdays will do: sources skip days without prices

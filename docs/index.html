@@ -366,14 +366,15 @@ $('csv').onclick=()=>{const ks=Object.keys(C),q=x=>{x=String(x??'');return/[",\n
 // ---- fixed text that depends on the data
 const daily=F.filter(f=>f.d),newest=daily.map(f=>f.d[0]).sort().at(-1),schemes=new Set(F.map(f=>f.scheme)).size;
 $('intro').textContent=`Returns, fees and risk for all ${F.length} constituent funds and unit classes in Hong Kong\u2019s ${schemes} MPF schemes. Official returns and fees as of ${day(D.asOf)}`+(newest?`; daily prices to ${day(newest)} for ${daily.length} funds.`:'.');
-const age=Math.floor((Date.now()-new Date(D.status.checked+'T00:00:00+08:00'))/864e5);if(age>7){$('stale').hidden=false;$('stale').textContent=`This page was last refreshed on ${day(D.status.checked)}, ${age} days ago.`}
+const ago=d=>Math.floor((Date.now()-new Date(d+'T00:00:00+08:00'))/864e5),mpfa=D.status.mpfa||D.status.checked,age=ago(D.status.checked);
+if(age>7||ago(mpfa)>7){$('stale').hidden=false;$('stale').textContent=age>7?`This page was last refreshed on ${day(D.status.checked)}, ${age} days ago.`:`MPFA\u2019s site was last reached on ${day(mpfa)}, ${ago(mpfa)} days ago. Official returns and fees may be out of date.`}
 const li=x=>el('li',{},...[].concat(x)),link=(t,h)=>el('a',{href:h},t);
 $('notes').append(
  el('div',{},el('h2',{},'Where the figures come from'),el('ul',{},
   li(['Returns, fees, risk class and fund size: ',link('MPFA MPF Fund Platform','https://mfp.mpfa.org.hk/eng/mpp_list.jsp'),`, as of ${day(D.asOf)}.`]),
   li(['Charts: ',link('MPFA monthly unit prices','https://www.mpfa.org.hk/en/info-centre/fund-information/monthly-fund-price/monthly-unit-prices-of-mpf-constituent-funds'),`, ${mon(D.priceDates[0])} to ${mon(D.priceDates[N-1])}.`]),
   ...Object.entries(D.status.daily).map(([n,s])=>li(`Daily prices, ${n}: `+(s.ok?`${s.funds} funds, latest ${day(s.date)}.`:'not available at the last refresh.'))),
-  li(`Last refreshed ${day(D.status.checked)}.`))),
+  li(`Last refreshed ${day(D.status.checked)}.`+(mpfa!=D.status.checked?` MPFA\u2019s site could not be reached then, so its figures are from ${day(mpfa)}.`:'')))),
  el('div',{},el('h2',{},'How to read them'),el('ul',{},
   li('* Calculated here from unit prices, not published by MPFA.'),
   li(`${D.checks.toLocaleString('en')} published returns were compared with returns implied by the unit prices. ${D.flagged} funds differ by more than rounding and carry a \u2020. Use MPFA\u2019s published return for those, not the chart.`),

@@ -25,6 +25,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 ## Checks
 
+- If MPFA's site cannot be reached, the update uses the last good copy of its data and the page says so. Daily prices still update.
 - Each price file must carry the month it claims, and a table that shrinks by over 10% is rejected.
 - Returns implied by the unit prices are compared with MPFA's published returns (1 year, 5 years and each calendar year). Funds that differ by more than rounding are marked on the page and listed in `data/reconciliation.json`. If more than 20 funds differ, the page is not rebuilt.
 - Daily prices attach to a fund only when scheme, fund and class names all match, and every daily price that falls on a month-end must equal MPFA's for that day. Otherwise the fund keeps month-end prices only.
