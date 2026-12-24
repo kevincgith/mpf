@@ -79,7 +79,7 @@ td.t,th.t{display:none}td.n{min-width:150px;max-width:165px}.stick{position:stic
 <main>
 <section class="band" id="compare"><div class="in">
   <div class="head"><div><h2 id="ctitle">Growth of HK$100</h2><p class="mute" id="csub"></p></div>
-    <div class="seg" id="range" role="group" aria-label="Period"></div></div>
+    <div class="seg" style="gap:6px 22px"><span class="seg" id="mode" role="group" aria-label="Chart type"></span><span class="seg" id="range" role="group" aria-label="Period"></span></div></div>
   <svg id="line" role="img" aria-labelledby="ctitle"></svg>
   <p class="mute" id="eg" hidden></p>
   <div class="head" style="margin-top:32px"><div><h2>Side by side</h2><p class="mute"><mark>Marked</mark> figures are the highest return or lowest cost among the funds you picked.</p></div>
@@ -152,30 +152,35 @@ const C={
  size:['Fund size, HK$m',f=>f.size,v=>v==null?NA:v.toLocaleString('en',{maximumFractionDigits:0})],launch:['Launched',f=>f.launch,v=>v?day(v):NA],
  px:['Latest daily price',f=>f.d?f.d[1]:null,(v,f)=>v==null?NA:v.toFixed(4)+' ('+day(f.d[0])+')'],mp:['Month-end price',f=>f.s[N-1],v=>v==null?NA:String(+v.toFixed(4))]
 };
+const peers={};for(const f of F)(peers[f.kind+f.cat]??=[]).push(f);
+const rank=(g,dir)=>f=>{const v=g(f),a=(peers[f.kind+f.cat]||[]).map(g).filter(x=>x!=null);if(v==null||/Uncategorized/.test(f.cat)||a.length<2)return null;const q=x=>Math.round(x*100);return `${1+a.filter(x=>dir*(q(x)-q(v))>0).length} of ${a.length}`};
+const as=v=>v??NA;
+Object.assign(C,{k1:['1-year return (1 = highest)',rank(f=>f.ann[0],1),as],k5:['5-year return (1 = highest)',rank(f=>f.ann[1],1),as],kf:['Expense ratio (1 = lowest)',rank(f=>f.fer,-1),as],kv:['3-year volatility (1 = lowest)',rank(f=>f.vol,-1),as],kd:['Worst 5-year drawdown (1 = smallest)',rank(f=>f.mdd,1),as]});
 D.years.forEach((y,i)=>C['y'+i]=[String(y),f=>f.cal[i],pct,1]);
 const Y=D.years.map((y,i)=>'y'+i);
 const VIEWS={Returns:['fer','ytdd','ytd','a1','r3','a5','a10','aL'],'Daily prices':['fer','px','d1','mtd','ytdd','y1d'],'Calendar years':['fer',...Y],'Risk and size':['fer','ri','rc','vol','mdd','size','launch']};
-const GROUPS={'From daily prices':['px','d1','mtd','ytdd','y1d'],Returns:['ytd','a1','r3','a5','a10','aL'],'Total returns':['c5','c10','cL'],'Calendar years':Y,'Fees, % a year':['fer','mgt','tr','em','sp','iv','gu'],Risk:['ri','rc','vol','mdd'],Fund:['size','launch','mp']};
-const KEY=new Set(['px','mtd','ytdd','y1d','ytd','a1','r3','a5','a10','fer','mgt','rc','vol','mdd','size']);
+const GROUPS={'From daily prices':['px','d1','mtd','ytdd','y1d'],Returns:['ytd','a1','r3','a5','a10','aL'],'Rank within its fund type *':['k1','k5','kf','kv','kd'],'Total returns':['c5','c10','cL'],'Calendar years':Y,'Fees, % a year':['fer','mgt','tr','em','sp','iv','gu'],Risk:['ri','rc','vol','mdd'],Fund:['size','launch','mp']};
+const KEY=new Set(['k1','k5','kf','px','mtd','ytdd','y1d','ytd','a1','r3','a5','a10','fer','mgt','rc','vol','mdd','size']);
 const PRE={'All funds':f=>true,'DIS Core Accumulation':f=>f.dis&&/Core/.test(f.cat),'DIS Age 65 Plus':f=>f.dis&&/65/.test(f.cat),Equity:f=>f.kind=='Equity Fund',Mixed:f=>f.kind=='Mixed Assets Fund'&&!f.dis,Bond:f=>f.kind=='Bond Fund','Money market':f=>f.kind=='Money Market Fund',Guaranteed:f=>f.kind=='Guaranteed Fund'};
+const MODE={Growth:1,'Fall from peak':1};
 const RANGE={'3M':3,'1Y':12,'3Y':36,'5Y':60,All:N-1};
 
 // ---- state, kept in the address so a comparison can be bookmarked or shared
-const S={pre:'DIS Core Accumulation',cat:'',scheme:'',trustee:'',q:'',sort:'a5',dir:-1,view:'Returns',range:'1Y',all:false,feeSet:'Filtered funds',feeView:'Bars',feeSort:'fer',feeDir:1,feeAll:false,full:false,undo:null,sel:Array(MAX).fill(null)};
+const S={pre:'DIS Core Accumulation',cat:'',scheme:'',trustee:'',q:'',sort:'a5',dir:-1,view:'Returns',range:'1Y',mode:'Growth',all:false,feeSet:'Filtered funds',feeView:'Bars',feeSort:'fer',feeDir:1,feeAll:false,full:false,undo:null,sel:Array(MAX).fill(null)};
 const catOf=f=>f.kind+' \u2013 '+f.cat;
 const list=()=>{const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);return F.filter(f=>PRE[S.pre](f)&&(!S.cat||catOf(f)==S.cat)&&(!S.scheme||f.scheme==S.scheme)&&(!S.trustee||f.trustee==S.trustee)&&q.every(w=>(f.name+' '+f.scheme+' '+short(f.scheme)).toLowerCase().includes(w)))};
 const label=()=>[S.pre=='All funds'&&(S.cat||S.scheme||S.trustee||S.q)?'':S.pre,S.cat,short(S.scheme),S.trustee,S.q&&`\u201c${S.q}\u201d`].filter(Boolean).join(', ');
 const sel=()=>S.sel.map((id,i)=>({f:byId.get(id),i,c:`var(--s${i+1})`})).filter(x=>x.f);
 {
  const h=new URLSearchParams(location.hash.slice(1));
- if(PRE[h.get('g')])S.pre=h.get('g');if(RANGE[h.get('r')])S.range=h.get('r');
+ if(PRE[h.get('g')])S.pre=h.get('g');if(RANGE[h.get('r')])S.range=h.get('r');if(MODE[h.get('m')])S.mode=h.get('m');
  for(const k of['cat','scheme','trustee','q'])if(h.get(k))S[k]=h.get(k);
  if(h.has('f'))h.get('f').split('.').slice(0,MAX).forEach((v,i)=>S.sel[i]=byId.has(+v)?+v:null);
  else{const l=list().filter(f=>f.ann[1]!=null&&f.fer!=null&&f.dp?.length>30),b=(g)=>[...l].sort(g)[0]?.id;
   [...new Set([b((x,y)=>y.ann[1]-x.ann[1]),b((x,y)=>x.ann[1]-y.ann[1]),b((x,y)=>x.fer-y.fer),b((x,y)=>y.size-x.size)])].filter(Boolean).forEach((v,i)=>S.sel[i]=v);
   $('eg').hidden=false;$('eg').textContent=`To start you off, these are the ${S.pre} funds with the highest and lowest 5-year return, the lowest expense ratio and the largest size, among those with daily prices. Use the box at the top to add your own.`}
 }
-const remember=()=>{const h=new URLSearchParams({g:S.pre,r:S.range,f:S.sel.map(x=>x??'').join('.')});for(const k of['cat','scheme','trustee','q'])if(S[k])h.set(k,S[k]);history.replaceState(null,'','#'+h)};
+const remember=()=>{const h=new URLSearchParams({g:S.pre,r:S.range,m:S.mode,f:S.sel.map(x=>x??'').join('.')});for(const k of['cat','scheme','trustee','q'])if(S[k])h.set(k,S[k]);history.replaceState(null,'','#'+h)};
 let noteT;const say=t=>{const n=$('note');n.textContent=t;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,3500)};
 // redraw without the page jumping or the keyboard losing its place
 const keep=(fn,at)=>{const y=at?.getBoundingClientRect().top,k=at?.dataset.k;fn();const n=at&&(at.isConnected?at:k&&document.querySelector(`[data-k="${k}"]`));if(n){if(!n.closest('#bar'))scrollBy(0,n.getBoundingClientRect().top-y);if(n!=document.activeElement&&n.tagName=='BUTTON')n.focus({preventScroll:true})}};
@@ -222,16 +227,17 @@ const t=d=>Date.parse(d+'T00:00:00Z')/864e5;
 const points=f=>{const m=new Map(D.priceDates.map((d,i)=>[d,f.s[i]]));(f.dp||[]).slice(1).forEach((v,i)=>v!=null&&m.set(D.days[f.dp[0]+i],v));return[...m].filter(x=>x[1]!=null).sort((a,b)=>a[0]<b[0]?-1:1)};
 const names=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
 function line(){
- const g=$('line'),W=g.clientWidth,H=g.clientHeight,L=44,R=W>800?270:34,T=14,B=28,P=sel().filter(x=>x.f.s[N-1]!=null);g.replaceChildren();g.onpointermove=g.onpointerleave=null;
+ const g=$('line'),W=g.clientWidth,H=g.clientHeight,L=44,R=W>800?270:34,T=14,B=28,P=sel().filter(x=>x.f.s[N-1]!=null),dd=S.mode!='Growth';g.replaceChildren();$('ctitle').textContent=dd?'Fall from peak':'Growth of HK$100';g.onpointermove=g.onpointerleave=null;
  if(!P.length){$('csub').textContent='';g.append(sv('text',{x:W/2,y:H/2,'text-anchor':'middle'},'Add a fund in the box above to chart it.'));return}
  // one common start for every line, so the comparison is like for like
  const want=N-1-RANGE[S.range],from=Math.max(want,...P.map(x=>{let i=N-1;while(i>0&&x.f.s[i-1]!=null)i--;return i})),start=D.priceDates[from];
  const V=P.map(x=>points(x.f).filter(p=>p[0]>=start).map(p=>[p[0],p[1]/x.f.s[from]*100])),grid=[...new Set(V.flat().map(p=>p[0]))].sort(),end=grid.at(-1);
+ if(dd)V.forEach(a=>{let top=0;a.forEach(p=>{top=Math.max(top,p[1]);p[1]=(p[1]/top-1)*100})});
  const full=P.filter(x=>x.f.dp?.length>30),part=P.filter(x=>x.f.dp&&x.f.dp.length<=30),none=P.filter(x=>!x.f.dp),who=a=>`fund${a.length>1?'s':''} ${names(a.map(x=>x.i+1))}`,all=a=>a.length==P.length?(P.length>1?'all funds':'this fund'):who(a);
- $('csub').textContent=`${day(start)} to ${day(end)}, after fees. `+[full.length?`Daily prices since ${day(start>D.days[0]?start:D.days[0])} for ${all(full)}`:'',part.length?`month-end plus the latest daily price for ${all(part)}`:'',none.length?`month-end prices to ${day(D.priceDates[N-1])} for ${all(none)}`:''].filter(Boolean).join('; ').replace(/^m/,'M')+'.'+(from>want?' Shortened to the youngest fund picked.':'');
- const vals=V.flat().map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.06||1,t0=t(start),t1=t(end);
+ $('csub').textContent=`${day(start)} to ${day(end)}, after fees. `+[full.length?`Daily prices since ${day(start>D.days[0]?start:D.days[0])} for ${all(full)}`:'',part.length?`month-end plus the latest daily price for ${all(part)}`:'',none.length?`month-end prices to ${day(D.priceDates[N-1])} for ${all(none)}`:''].filter(Boolean).join('; ').replace(/^m/,'M')+'.'+(from>want?' Shortened to the youngest fund picked.':'')+(dd?' Each line is the drop from the fund\u2019s highest price so far in this period.'+(full.length&&full.length<P.length?' Daily prices catch falls that month-end prices miss, so compare the two kinds with care.':''):'');
+ const vals=V.flat().map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.06||1,base=dd?0:100,t0=t(start),t1=t(end);
  const X=d=>L+(t(d)-t0)/(t1-t0||1)*(W-L-R),Yy=v=>T+(hi+pad-v)/(hi-lo+2*pad)*(H-T-B);
- for(const k of ticks(lo-pad,hi+pad,5)){g.append(sv('line',{x1:L,x2:W-R,y1:Yy(k),y2:Yy(k),stroke:k==100?'var(--mute)':'var(--line)'}),sv('text',{x:L-8,y:Yy(k)+4,'text-anchor':'end'},k))}
+ for(const k of ticks(lo-pad,hi+pad,5)){g.append(sv('line',{x1:L,x2:W-R,y1:Yy(k),y2:Yy(k),stroke:k==base?'var(--mute)':'var(--line)'}),sv('text',{x:L-8,y:Yy(k)+4,'text-anchor':'end'},dd?(k<0?'\u2212':'')+Math.abs(k)+'%':k))}
  const [y0,m0]=start.split('-').map(Number),months=Math.max(1,Math.round((t1-t0)/30.4)),step=[1,2,3,6,12,24].find(k=>months/k<=(W-L-R)/80)||36;
  for(let k=1;k<=months+1;k++){const q=y0*12+m0-1+k,d=`${Math.floor(q/12)}-${String(q%12+1).padStart(2,'0')}-01`;if(d>end||(step>1&&q%step))continue;const x=X(d);if(x<L+16||x>W-R-16)continue;g.append(sv('line',{x1:x,x2:x,y1:H-B,y2:H-B+4,stroke:'var(--mute)'}),sv('text',{x,y:H-8,'text-anchor':'middle'},mon(d)))}
  const ends=P.map((x,k)=>({x,y:Yy(V[k].at(-1)[1])})).sort((a,b)=>a.y-b.y);ends.forEach((e,i)=>{if(i&&e.y<ends[i-1].y+16)e.y=ends[i-1].y+16});
@@ -241,7 +247,7 @@ function line(){
  const hair=sv('line',{y1:T,y2:H-B,stroke:'var(--ink)',visibility:'hidden'});g.append(hair);const gx=grid.map(X);
  g.onpointermove=e=>{const mx=e.clientX-g.getBoundingClientRect().left;let i=0;gx.forEach((x,k)=>{if(Math.abs(x-mx)<Math.abs(gx[i]-mx))i=k});const d=grid[i];hair.setAttribute('x1',gx[i]);hair.setAttribute('x2',gx[i]);hair.setAttribute('visibility','visible');
   // a fund with no price that day shows its last one, with that price's date
-  tip(e,day(d),P.map((x,k)=>{const p=V[k].filter(q=>q[0]<=d).at(-1);return[x.c,p[1].toFixed(1),`${x.i+1}. ${x.f.name}${p[0]==d?'':` (${day(p[0])})`}`,p[1]]}).sort((a,b)=>b[3]-a[3]))};
+  tip(e,day(d),P.map((x,k)=>{const p=V[k].filter(q=>q[0]<=d).at(-1);return[x.c,dd?pct(p[1]):p[1].toFixed(1),`${x.i+1}. ${x.f.name}${p[0]==d?'':` (${day(p[0])})`}`,p[1]]}).sort((a,b)=>b[3]-a[3]))};
  g.onpointerleave=()=>{hide();hair.setAttribute('visibility','hidden')};
 }
 function scatter(){
@@ -274,16 +280,18 @@ function feeTable(){
  $('feesub').textContent=`% a year. ${pick?'The funds you picked':label()} (${rows.length}). Click a column to sort.`;
  for(const b of $('feeview').children)b.setAttribute('aria-pressed',b.textContent==S.feeView);
  const bars=S.feeView=='Bars',by=k=>{S.feeSort==k?S.feeDir*=-1:(S.feeSort=k,S.feeDir=1);feeTable()},arrow=k=>S.feeSort==k?(S.feeDir>0?' \u2191':' \u2193'):'';
- $('fees').className=bars?'bars':'';$('feekey').hidden=!bars;$('shade').hidden=bars;$('feesub').textContent=`% a year. ${pick?'The funds you picked':label()} (${rows.length}). ${bars?'Click a part or a column to sort by it.':'Click a column to sort.'}`;
+ $('fees').className=bars?'bars':'';$('feekey').hidden=!bars;$('shade').hidden=bars;$('feesub').textContent=`% a year. ${pick?'The funds you picked':label()} (${rows.length}). ${bars?'Click a part to sort by it and move it to the front of the bars.':'Click a column to sort.'}`;
  const h=(k,n,c)=>el('th',{scope:'col',class:c,'aria-sort':S.feeSort==k?(S.feeDir>0?'ascending':'descending'):null},el('button',{onclick:()=>{S.feeSort==k?S.feeDir*=-1:(S.feeSort=k,S.feeDir=1);feeTable()}},n+(S.feeSort==k?(S.feeDir>0?' \u2191':' \u2193'):'')));
  if(bars){
   const num=(k,f)=>feeVal(k,f)||0,sum=f=>PARTS.reduce((a,k)=>a+num(k,f),0),top=Math.max(.1,...rows.slice(0,cap).map(f=>Math.max(sum(f),num('mgt',f),num('fer',f))))*1.02,room=$('fees').parentElement.clientWidth,bw=room>800?room-650:room-20;
   $('feekey').replaceChildren(...PARTS.map((k,i)=>el('button',{'data-k':'fk'+k,'aria-pressed':S.feeSort==k,onclick:e=>keep(()=>by(k),e.currentTarget)},el('i',{style:`background:var(--f${i+1})`}),FEE.find(x=>x[0]==k)[1]+arrow(k))),el('span',{},el('i',{class:'er'}),'Expense ratio, the actual cost last year'),el('span',{},el('i',{class:'tot'}),'Stated total, where the parts exceed it'));
+  // the part being sorted by starts every bar, so its lengths line up; colours stay with the part
+  const first=PARTS.includes(S.feeSort)?[S.feeSort,...PARTS.filter(k=>k!=S.feeSort)]:PARTS;
   const [hd,bd]=$('fees').children,n0=h('name','Fund');n0.style.textAlign='left';
   hd.replaceChildren(el('tr',{},n0,el('th',{class:'b',scope:'col'},el('span',{},'0%'),el('span',{},(top/1.02).toFixed(2)+'%')),h('mgt','Management fee'),h('fer','Expense ratio'),h('cost','Per HK$10,000','c')));
   bd.replaceChildren(...(rows.length?rows.slice(0,cap).map(f=>{
-   const show=e=>tip(e,f.name,[...PARTS.filter(k=>num(k,f)).map(k=>[`var(--f${PARTS.indexOf(k)+1})`,said(f.fees[C5[k]]),FEE.find(x=>x[0]==k)[1]]),[null,said(f.fees[0]),'stated management fee'],[null,plain(f.fer),'expense ratio']]);
-   const bar=el('div',{class:'bar',onpointermove:show,onpointerdown:show,onpointerleave:hide},...PARTS.map((k,i)=>{const v=num(k,f);return v?el('span',{style:`width:${v/top*100}%;background:var(--f${i+1});color:var(--g${i+1})`},v/top*bw>8+7.5*String(v).length?String(v):''):null}),
+   const show=e=>tip(e,f.name,[...first.filter(k=>num(k,f)).map(k=>[`var(--f${PARTS.indexOf(k)+1})`,said(f.fees[C5[k]]),FEE.find(x=>x[0]==k)[1]]),[null,said(f.fees[0]),'stated management fee'],[null,plain(f.fer),'expense ratio']]);
+   const bar=el('div',{class:'bar',onpointermove:show,onpointerdown:show,onpointerleave:hide},...first.map(k=>{const v=num(k,f),i=PARTS.indexOf(k);return v?el('span',{style:`width:${v/top*100}%;background:var(--f${i+1});color:var(--g${i+1})`},v/top*bw>8+7.5*String(v).length?String(v):''):null}),
     over(f)?el('i',{class:'tot',style:`left:${num('mgt',f)/top*100}%`}):null,f.fer!=null?el('i',{class:'er',style:`width:${f.fer/top*100}%`}):null);
    return el('tr',{},el('td',{class:'n'},f.name+(over(f)?' \u2021':''),el('small',{},short(f.scheme))),el('td',{class:'b'},bar),el('td',{class:'v'},el('small',{},'Fee'),said(f.fees[0])),el('td',{class:'v'},el('small',{},'Expense ratio'),plain(f.fer)),el('td',{class:'c'},f.fer==null?NA:'HK$'+(f.fer*100).toFixed(0)))}):[el('tr',{},el('td',{colspan:5},pick?'No funds picked yet.':'Nothing matches these filters.'))]));
  }else{
@@ -305,6 +313,7 @@ function draw(){
  const l=list(),P=sel();
  for(const b of $('preset').children)b.setAttribute('aria-pressed',b.textContent==S.pre);
  for(const b of $('range').children)b.setAttribute('aria-pressed',b.textContent==S.range);
+ for(const b of $('mode').children)b.setAttribute('aria-pressed',b.textContent==S.mode);
  for(const b of $('view').children)b.setAttribute('aria-pressed',b.textContent==S.view);
  // snapshot of the filter
  const r5=l.map(f=>f.ann[1]).filter(x=>x!=null),fe=l.map(f=>f.fer).filter(x=>x!=null),r1=l.map(f=>f.ann[0]).filter(x=>x!=null),rng=(a,f)=>a.length?`${f(Math.min(...a))} to ${f(Math.max(...a))}`:'';
@@ -341,7 +350,7 @@ function draw(){
 }
 // ---- controls
 const seg=(id,o,k)=>$(id).append(...Object.keys(o).map(n=>el('button',{onclick:()=>{S[k]=n;if(k=='pre'){S.cat='';$('fcat').value='';S.all=false}draw()}},n)));
-seg('preset',PRE,'pre');seg('range',RANGE,'range');seg('view',VIEWS,'view');
+seg('preset',PRE,'pre');seg('range',RANGE,'range');seg('mode',MODE,'mode');seg('view',VIEWS,'view');
 $('feeset').append(...['Filtered funds','Picked funds'].map(n=>el('button',{onclick:()=>{S.feeSet=n;feeTable()}},n)));$('feeview').append(...['Bars','Figures'].map(n=>el('button',{onclick:()=>{S.feeView=n;feeTable()}},n)));$('feemore').onclick=()=>{S.feeAll=!S.feeAll;feeTable()};
 const fill=(id,k,vals,name=x=>x)=>{const s=$(id);s.append(el('option',{value:''},'All'),...[...new Set(vals)].sort().map(v=>el('option',{value:v},name(v))));s.value=S[k];if(s.selectedIndex<0)s.value=S[k]='';s.onchange=()=>{S[k]=s.value;if(k=='cat'&&s.value)S.pre='All funds';draw()}};
 fill('fcat','cat',F.map(catOf),x=>x.split(' \u2013 ').slice(1).join(' \u2013 '));
@@ -370,6 +379,7 @@ $('notes').append(
   li(`${D.checks.toLocaleString('en')} published returns were compared with returns implied by the unit prices. ${D.flagged} funds differ by more than rounding and carry a \u2020. Use MPFA\u2019s published return for those, not the chart.`),
   li('The expense ratio covers each fund\u2019s last financial year, so it can lag recent fee changes.'),
   li(`${D.monthEndChecks.toLocaleString('en')} daily prices that fall on a month-end were compared with MPFA\u2019s price for that day. A fund whose prices disagree is shown with month-end prices only.`),
+  li('Ranks compare a fund with every fund and unit class of the same MPFA fund type that has the figure. Funds with equal figures share a rank. Types MPFA calls uncategorized are not ranked, because the funds in them are not alike.'),
   li('Fund risk indicator is the annualised standard deviation of monthly returns over three years.'),
   li('Some funds changed name, manager or mandate during the period. MASS Asian Bond Fund was Asian Balanced Fund until April 2023.'))),
  el('div',{},el('h2',{},'What is missing'),el('ul',{},
