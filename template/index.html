@@ -37,6 +37,8 @@ td.t{white-space:normal;min-width:150px;text-align:left}thead th{font-weight:600
 th button{border:0;background:none;width:100%;text-align:inherit;font-weight:600;font-size:14px;padding:6px 10px;white-space:normal;line-height:1.2}
 #cmp thead th{padding:8px 10px;white-space:normal;min-width:130px}#cmp th[scope=row]{font-weight:400;white-space:normal;min-width:190px}#cmp .grp th{font-weight:600;padding-top:18px;border-bottom-color:var(--ink)}
 mark{background:var(--hi);color:#191919;padding:1px 4px;border-radius:2px}
+#fees th,#fees td{border-color:var(--line)}#fees .g th{padding:6px 10px;text-align:center;border-bottom:1px solid var(--mute);font-weight:600}#fees .g th.e{border:0}
+#fees td.f{border-left:2px solid var(--plane)}#fees td small.u{display:block;font-size:13px;color:var(--ink)}#fees td.tot{font-weight:700}#fees td.sep,#fees th.sep{border-left:1px solid var(--mute)}
 #rows tr:hover{background:var(--plane)}.pick{width:44px;min-height:36px;padding:0}
 #tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 10px;font-size:14px;max-width:340px;z-index:9;box-shadow:0 4px 16px #0003}
 #tip div{display:flex;gap:8px;align-items:center}#tip i{flex:none;width:14px;height:3px}#tip b{min-width:56px}
@@ -79,7 +81,14 @@ mark{background:var(--hi);color:#191919;padding:1px 4px;border-radius:2px}
   <h2>Side by side</h2><p class="mute"><mark>Marked</mark> figures are the highest return or lowest cost among the funds you picked.</p>
   <div class="scroll"><table id="cmp"></table></div>
 </div></section>
-<section class="band" style="padding-top:0"><div class="in">
+<section class="band plane" aria-labelledby="feetitle"><div class="in">
+  <div class="head"><div><h2 id="feetitle">Fee breakdown</h2><p class="mute" id="feesub"></p></div>
+    <div class="seg" id="feeset" role="group" aria-label="Funds in the fee table"></div></div>
+  <div class="scroll"><table id="fees"><thead></thead><tbody></tbody></table></div>
+  <p style="margin:14px 0"><button id="feemore"></button></p>
+  <p class="mute">Darker shading means a higher fee. "Up to" is the most the fund may charge, not always what it does charge. The expense ratio is what the fund actually cost over its last financial year, including other running expenses, and the last column applies it to HK$10,000. <span id="feeoff"></span></p>
+</div></section>
+<section class="band"><div class="in">
   <div class="head"><div><h2 id="ttitle"></h2><p class="mute" id="tsub"></p></div>
     <div class="seg"><span class="seg" id="view" role="group" aria-label="Columns"></span><button id="csv">Download CSV</button></div></div>
   <div class="scroll"><table><thead id="cols"></thead><tbody id="rows"></tbody></table></div>
@@ -118,15 +127,16 @@ const C={
 };
 D.years.forEach((y,i)=>C['y'+i]=[String(y),f=>f.cal[i],pct,1]);
 const Y=D.years.map((y,i)=>'y'+i);
-const VIEWS={Returns:['fer','mtd','ytd','a1','r3','a5','a10','aL'],'Calendar years':['fer',...Y],Fees:['fer','mgt','tr','em','sp','iv','gu'],'Risk and size':['fer','ri','rc','vol','mdd','size','launch']};
+const VIEWS={Returns:['fer','mtd','ytd','a1','r3','a5','a10','aL'],'Calendar years':['fer',...Y],'Risk and size':['fer','ri','rc','vol','mdd','size','launch']};
 const GROUPS={Returns:['mtd','ytd','a1','r3','a5','a10','aL'],'Total returns':['c5','c10','cL'],'Calendar years':Y,'Fees, % a year':['fer','mgt','tr','em','sp','iv','gu'],Risk:['ri','rc','vol','mdd'],Fund:['size','launch','mp','px']};
 const PRE={'All funds':f=>true,'DIS Core Accumulation':f=>f.dis&&/Core/.test(f.cat),'DIS Age 65 Plus':f=>f.dis&&/65/.test(f.cat),Equity:f=>f.kind=='Equity Fund',Mixed:f=>f.kind=='Mixed Assets Fund'&&!f.dis,Bond:f=>f.kind=='Bond Fund','Money market':f=>f.kind=='Money Market Fund',Guaranteed:f=>f.kind=='Guaranteed Fund'};
 const RANGE={'1Y':12,'3Y':36,'5Y':60,All:N-1};
 
 // ---- state, kept in the address so a comparison can be bookmarked or shared
-const S={pre:'DIS Core Accumulation',cat:'',scheme:'',trustee:'',q:'',sort:'a5',dir:-1,view:'Returns',range:'5Y',all:false,sel:Array(MAX).fill(null)};
+const S={pre:'DIS Core Accumulation',cat:'',scheme:'',trustee:'',q:'',sort:'a5',dir:-1,view:'Returns',range:'5Y',all:false,feeSet:'Current filter',feeSort:'fer',feeDir:1,feeAll:false,sel:Array(MAX).fill(null)};
 const catOf=f=>f.kind+' \u2013 '+f.cat;
 const list=()=>{const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);return F.filter(f=>PRE[S.pre](f)&&(!S.cat||catOf(f)==S.cat)&&(!S.scheme||f.scheme==S.scheme)&&(!S.trustee||f.trustee==S.trustee)&&q.every(w=>(f.name+' '+f.scheme+' '+short(f.scheme)).toLowerCase().includes(w)))};
+const label=()=>[S.pre=='All funds'&&(S.cat||S.scheme||S.trustee||S.q)?'':S.pre,S.cat,short(S.scheme),S.trustee,S.q&&`\u201c${S.q}\u201d`].filter(Boolean).join(', ');
 const sel=()=>S.sel.map((id,i)=>({f:byId.get(id),i,c:`var(--s${i+1})`})).filter(x=>x.f);
 {
  const h=new URLSearchParams(location.hash.slice(1));
@@ -180,6 +190,30 @@ function scatter(){
  g.onpointermove=e=>{const f=near(e);g.style.cursor=f?'pointer':'';if(!f){hide();ring.setAttribute('visibility','hidden');return}ring.setAttribute('cx',X(f.fer));ring.setAttribute('cy',Yy(f.ann[1]));ring.setAttribute('visibility','visible');tip(e,f.name,[[null,pct(f.ann[1]),'5 years p.a.'],[null,plain(f.fer),'expense ratio'],[null,'',short(f.scheme)]])};
  g.onpointerleave=()=>{hide();ring.setAttribute('visibility','hidden')};g.onclick=e=>{const f=near(e);if(f)toggle(f.id)};
 }
+// ---- fee table: total, its four parts, then costs on top
+const FEE=[['mgt','Total'],['tr','Trustee and custodian'],['em','eMPF Platform'],['sp','Member servicing'],['iv','Investment management'],['gu','Guarantee charge'],['fer','Expense ratio'],['cost','Cost a year on HK$10,000']];
+const feeVal=(k,f)=>k=='cost'?(f.fer==null?null:f.fer*100):C[k][1](f);
+// parts are each quoted as a maximum, so they can add up to more than the total
+const over=f=>{const v=f.fees.map(feeNum);return v[0]!=null&&v[1]+v[2]+v[3]+v[4]-v[0]>.0015};
+function feeTable(){
+ const pick=S.feeSet=='Picked funds',src=pick?sel().map(x=>x.f):list(),val=S.feeSort=='name'?f=>f.name+f.scheme:f=>feeVal(S.feeSort,f);
+ const rows=[...src].sort((a,b)=>{const x=val(a),y=val(b);return x==null?(y==null?0:1):y==null?-1:(x<y?-1:x>y?1:0)*S.feeDir}),cap=S.feeAll?rows.length:15;
+ for(const b of $('feeset').children)b.setAttribute('aria-pressed',b.textContent==S.feeSet);
+ $('feesub').textContent=`% a year. ${pick?'The funds you picked':label()} (${rows.length}). Click a column to sort.`;
+ const h=(k,n,c)=>el('th',{scope:'col',class:c,'aria-sort':S.feeSort==k?(S.feeDir>0?'ascending':'descending'):null},el('button',{onclick:()=>{S.feeSort==k?S.feeDir*=-1:(S.feeSort=k,S.feeDir=1);feeTable()}},n+(S.feeSort==k?(S.feeDir>0?' \u2191':' \u2193'):'')));
+ const nm=h('name','Fund');nm.style.textAlign='left';
+ const [hd,bd]=$('fees').children;
+ hd.replaceChildren(el('tr',{class:'g'},el('th',{class:'e'}),el('th',{colspan:5,scope:'colgroup',class:'sep'},'Management fee: total, then what it pays for'),el('th',{class:'sep',scope:'colgroup'},'On top'),el('th',{colspan:2,scope:'colgroup',class:'sep'},'Actual cost last year')),el('tr',{},nm,...FEE.map(([k,n])=>h(k,n,/mgt|gu|fer/.test(k)?'sep':null))));
+ bd.replaceChildren(...(rows.length?rows.slice(0,cap).map(f=>el('tr',{},el('td',{class:'n'},f.name+(over(f)?' \u2021':''),el('small',{},short(f.scheme))),...FEE.map(([k],i)=>{
+  const v=feeVal(k,f),c='f'+(k=='mgt'?' tot':'')+(/mgt|gu|fer/.test(k)?' sep':'');
+  if(v==null)return el('td',{class:c},NA);
+  if(k=='cost')return el('td',{class:c},'HK$'+v.toFixed(0));
+  const part=i>0&&i<6,sh=part?`background:color-mix(in srgb,var(--s1) ${Math.min(45,v/1*45).toFixed(0)}%,var(--bg))`:'background:var(--bg)',raw=k=='fer'?plain(v):f.fees[i];
+  if(k=='fer')return el('td',{class:c,style:sh},raw);
+  return el('td',{class:c,style:sh},/^Up to/.test(raw)?el('small',{class:'u'},'up to '+raw.slice(6)+'%'):raw.replace(' - ','\u2013')+'%')}))):[el('tr',{},el('td',{colspan:9},pick?'No funds picked yet.':'Nothing matches these filters.'))]));
+ $('feemore').hidden=rows.length<=15;$('feemore').textContent=S.feeAll?'Show fewer':`Show all ${rows.length}`;
+ const n=rows.filter(over).length;$('feeoff').textContent=n?`\u2021 The parts add up to more than the stated total for ${n} of these funds, as published by MPFA, usually because each part is quoted as a maximum. Use the total.`:'';
+}
 function draw(){
  remember();hide();
  const l=list(),P=sel();
@@ -209,13 +243,14 @@ function draw(){
  $('cols').querySelectorAll('th')[1].style.textAlign='left';
  const cap=S.all?rows.length:40;
  $('rows').replaceChildren(...rows.slice(0,cap).map(f=>{const on=S.sel.includes(f.id);return el('tr',{},el('td',{},el('button',{class:'pick',style:'width:auto;padding:0 10px','aria-pressed':on,'aria-label':(on?'Remove ':'Add ')+f.name,onclick:()=>toggle(f.id)},on?'Added':'Add')),el('td',{class:'n'},f.name+(f.bad?' \u2020':''),el('small',{},short(f.scheme))),el('td',{class:'t'},f.cat),...ks.map(k=>el('td',{},String(C[k][2](C[k][1](f),f)))))}));
- $('ttitle').textContent=`${S.pre=='All funds'?'All funds':S.pre} (${l.length})`;$('tsub').textContent=l.length?'Click a column to sort. Returns are net of fees.':'Nothing matches these filters.';
+ $('ttitle').textContent=`${label()} (${l.length})`;$('tsub').textContent=l.length?'Click a column to sort. Returns are net of fees.':'Nothing matches these filters.';
  $('more').hidden=rows.length<=40;$('more').textContent=S.all?'Show fewer':`Show all ${rows.length}`;
- line();scatter();
+ feeTable();line();scatter();
 }
 // ---- controls
 const seg=(id,o,k)=>$(id).append(...Object.keys(o).map(n=>el('button',{onclick:()=>{S[k]=n;if(k=='pre'){S.cat='';$('fcat').value='';S.all=false}draw()}},n)));
 seg('preset',PRE,'pre');seg('range',RANGE,'range');seg('view',VIEWS,'view');
+$('feeset').append(...['Current filter','Picked funds'].map(n=>el('button',{onclick:()=>{S.feeSet=n;feeTable()}},n)));$('feemore').onclick=()=>{S.feeAll=!S.feeAll;feeTable()};
 const fill=(id,k,vals,name=x=>x)=>{const s=$(id);s.append(el('option',{value:''},'All'),...[...new Set(vals)].sort().map(v=>el('option',{value:v},name(v))));s.value=S[k];if(s.selectedIndex<0)s.value=S[k]='';s.onchange=()=>{S[k]=s.value;if(k=='cat'&&s.value)S.pre='All funds';draw()}};
 fill('fcat','cat',F.map(catOf),x=>x.replace(/^(.*) \u2013 \1$/,'$1'));fill('fscheme','scheme',F.map(f=>f.scheme),short);fill('ftrustee','trustee',F.map(f=>f.trustee));
 $('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;draw()};

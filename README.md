@@ -8,7 +8,7 @@ One page comparing the returns, fees and risk of every constituent fund in Hong 
 |---|---|---|
 | Returns, fees, risk, size | MPFA MPF Fund Platform | Monthly |
 | Month-end unit prices since July 2020 | MPFA monthly unit price files | Monthly |
-| Daily unit prices | BCT, BEA, BOCI-Prudential, China Life, Haitong | Each dealing day |
+| Daily unit prices | AIA, BCOM, BCT, BEA, BOCI-Prudential, China Life, Haitong | Each dealing day |
 
 Other trustees' sites block automated access, need a key, or load prices in a way that is not meant for reuse. Their funds update monthly.
 

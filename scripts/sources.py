@@ -20,12 +20,12 @@ PRICE = ("https://www.mpfa.org.hk/en/-/media/files/information-centre/fund-infor
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 
 
-def get(url, data=None, headers=None, opener=None, tries=3):
+def get(url, data=None, headers=None, opener=None, tries=3, limit=None):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, **(headers or {})})
     for i in range(tries):
         try:
             with (opener.open if opener else urllib.request.urlopen)(req, timeout=60) as r:
-                return r.read()
+                return r.read(limit) if limit else r.read()
         except urllib.error.HTTPError as e:
             if e.code < 500 or i == tries - 1:
                 raise
@@ -204,5 +204,29 @@ def daily_bocpt():
     return out
 
 
-DAILY = {"BCT": daily_bct, "BEA": daily_bea, "China Life": daily_chinalife,
+def daily_aia():
+    rows = json.loads(get("https://www3.aia-pt.com.hk/common_ws/aiapt/FundPrice/getFundPriceList/mpf"))
+    out = []
+    for x in rows:
+        d, p = x["valutationDate"], num(x["unitPrice"] or "")
+        if p and re.fullmatch(r"\d{8}", d or ""):
+            out.append((x["scheme"], clean(htmllib.unescape(x["constituentFund"])), f"{d[:4]}-{d[4:6]}-{d[6:]}", p))
+    return out
+
+
+def daily_bcom():
+    # A 5 MB script holding years of prices, newest first: the start is all we need.
+    t = get("https://www.bocomtrust.com.hk/BankCommSite/shtml/trust/tw/trust/js/pricedata.js",
+            limit=60_000).decode("utf-8", "ignore")
+    codes, names = (re.findall(r'"([^"]*)"', re.search(v + r" = new Array\((.*?)\);", t, re.S)[1])
+                    for v in ("fundcode", "fundEngName"))
+    if len(codes) != len(names):
+        raise ValueError(f"{len(codes)} codes but {len(names)} names")
+    date = re.search(r'pricedate\[0\]\s*=\s*"(\d{4}-\d\d-\d\d)"', t)[1]
+    bids = dict(re.findall(rf'bidprice\["{date}-(\w+)"\]\s*=\s*"([\d.]+)"', t))
+    return [("BCOM Joyful Retirement MPF Scheme", clean(n), date, float(bids[c]))
+            for c, n in zip(codes, names) if c in bids]
+
+
+DAILY = {"AIA": daily_aia, "BCOM": daily_bcom, "BCT": daily_bct, "BEA": daily_bea, "China Life": daily_chinalife,
          "Haitong": daily_haitong, "BOCI-Prudential": daily_bocpt}
