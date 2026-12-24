@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPF fund comparison</title>
+<meta name="description" content="Compare returns, fees and risk of every Hong Kong MPF constituent fund, including DIS funds, across schemes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mute:light-dark(#5f5f5b,#a8a8a3);
+--plane:light-dark(#ecece8,#262624);--line:light-dark(#d8d8d4,#3b3b38);--dot:light-dark(#9a9a94,#75756f);--hi:light-dark(#ffe600,#ffe600);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:28px max(4vw,16px)}.in{max-width:1320px;margin:auto}.plane{background:var(--plane)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;font-weight:600;max-width:24ch}
+h2{font-size:21px;margin:0 0 4px;font-weight:600;line-height:1.25}p{margin:0;max-width:78ch}.mute{color:var(--mute);font-size:14px}
+.top{display:flex;gap:24px;justify-content:space-between;align-items:end;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 12px}
+button{cursor:pointer}button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters label{display:grid;gap:3px;font-size:14px;color:var(--mute)}.filters select{max-width:260px}#q{width:220px}
+.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:22px}
+.snap b{display:block;font-size:28px;font-weight:600;line-height:1.15}.snap span{font-size:14px;color:var(--mute);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:4px;padding:4px 4px 4px 10px;font-size:14px;line-height:1.25}
+.chip small{display:block;color:var(--mute);font-size:13px}.chip button{border:0;min-height:36px;padding:0 10px;background:none}
+.key{flex:none;width:20px;height:20px;border-radius:3px;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;background:#555}
+.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:start;margin-bottom:8px}
+svg{display:block;width:100%;height:360px;touch-action:pan-y}svg text{font-size:13px;fill:var(--mute)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}td.n{white-space:normal;min-width:230px;text-align:left}td.n small{display:block;color:var(--mute);font-size:13px}
+td.t{white-space:normal;min-width:150px;text-align:left}thead th{font-weight:600;border-bottom:2px solid var(--ink);vertical-align:bottom;padding:0}
+th button{border:0;background:none;width:100%;text-align:inherit;font-weight:600;font-size:14px;padding:6px 10px;white-space:normal;line-height:1.2}
+#cmp thead th{padding:8px 10px;white-space:normal;min-width:130px}#cmp th[scope=row]{font-weight:400;white-space:normal;min-width:190px}#cmp .grp th{font-weight:600;padding-top:18px;border-bottom-color:var(--ink)}
+mark{background:var(--hi);color:#191919;padding:1px 4px;border-radius:2px}
+#rows tr:hover{background:var(--plane)}.pick{width:44px;min-height:36px;padding:0}
+#tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 10px;font-size:14px;max-width:340px;z-index:9;box-shadow:0 4px 16px #0003}
+#tip div{display:flex;gap:8px;align-items:center}#tip i{flex:none;width:14px;height:3px}#tip b{min-width:56px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;font-size:15px}.notes ul{padding-left:18px;margin:6px 0}
+#stale{background:var(--hi);color:#191919;padding:10px 16px;text-align:center}a{color:inherit}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}svg{height:300px}.filters label,.filters select,#q{width:100%;max-width:none}}
+</style>
+</head>
+<body>
+<div id="stale" hidden></div>
+<header class="band"><div class="in">
+  <div class="top"><div><h1>MPF fund comparison</h1><p id="intro"></p></div></div>
+</div></header>
+<section class="band plane" aria-label="Filters"><div class="in">
+  <div class="filters">
+    <div class="seg" id="preset" role="group" aria-label="Fund group"></div>
+    <label>Fund type<select id="fcat"></select></label>
+    <label>Scheme<select id="fscheme"></select></label>
+    <label>Trustee<select id="ftrustee"></select></label>
+    <label>Search<input id="q" type="search" placeholder="Fund or scheme name"></label>
+    <button id="reset">Clear filters</button>
+  </div>
+  <div class="snap" id="snap"></div>
+</div></section>
+<section class="band"><div class="in">
+  <div class="cols">
+    <div>
+      <div class="head"><div><h2 id="ctitle">Growth of HK$100</h2><p class="mute" id="csub"></p></div>
+        <div class="seg" id="range" role="group" aria-label="Period"></div></div>
+      <svg id="line" role="img" aria-labelledby="ctitle"></svg>
+    </div>
+    <div>
+      <div class="head"><div><h2>Fees against 5-year return</h2><p class="mute">Each dot is a fund in the current filter. Click one to compare it.</p></div></div>
+      <svg id="scat" role="img" aria-label="Fund expense ratio against 5-year annualised return"></svg>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Side by side</h2><p class="mute"><mark>Marked</mark> figures are the highest return or lowest cost among the funds you picked.</p>
+  <div class="scroll"><table id="cmp"></table></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="head"><div><h2 id="ttitle"></h2><p class="mute" id="tsub"></p></div>
+    <div class="seg"><span class="seg" id="view" role="group" aria-label="Columns"></span><button id="csv">Download CSV</button></div></div>
+  <div class="scroll"><table><thead id="cols"></thead><tbody id="rows"></tbody></table></div>
+  <p style="margin-top:14px"><button id="more"></button></p>
+</div></section>
+<footer class="band plane"><div class="in notes" id="notes"></div></footer>
+<div id="tip" hidden></div>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),F=D.funds,byId=new Map(F.map(f=>[f.id,f]));
+const $=i=>document.getElementById(i),MAX=6,NA='n.a.',N=D.priceDates.length;
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):a[x]!=null&&e.setAttribute(x,a[x]);e.append(...k.filter(x=>x!=null));return e};
+const sv=(t,a={},x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const day=s=>{const[y,m,d]=s.split('-');return +d+' '+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]+' '+y};
+const mon=s=>day(s).split(' ').slice(1).join(' ');
+const pct=v=>v==null?NA:(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2)+'%';
+const plain=v=>v==null?NA:v.toFixed(2)+'%';
+const feeNum=s=>{const n=(s||'').match(/[\d.]+/g);return n?+n.at(-1):null};
+const feeTxt=s=>/\d/.test(s)?s+'%':NA;
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null};
+const short=s=>s.replace('Mandatory Provident Fund Scheme','MPF Scheme').replace('Mandatory Provident Fund','MPF');
+
+// ---- columns: [label, value, format, better (1 high, -1 low)]
+const C={
+ fer:['Fund expense ratio',f=>f.fer,plain,-1],mgt:['Management fee',f=>feeNum(f.fees[0]),(v,f)=>feeTxt(f.fees[0]),-1],
+ tr:['Trustee / custodian',f=>feeNum(f.fees[1]),(v,f)=>feeTxt(f.fees[1]),-1],em:['eMPF Platform fee',f=>feeNum(f.fees[2]),(v,f)=>feeTxt(f.fees[2]),-1],
+ sp:['Member servicing',f=>feeNum(f.fees[3]),(v,f)=>feeTxt(f.fees[3]),-1],iv:['Investment management',f=>feeNum(f.fees[4]),(v,f)=>feeTxt(f.fees[4]),-1],
+ gu:['Guarantee charge',f=>feeNum(f.fees[5]),(v,f)=>feeTxt(f.fees[5]),-1],
+ mtd:['Since '+day(D.priceDates[N-1])+' *',f=>f.d?f.d[2]:null,pct,1],ytd:['Year to '+day(D.priceDates[N-1])+' *',f=>f.ytd,pct,1],
+ a1:['1 year',f=>f.ann[0],pct,1],r3:['3 years p.a. *',f=>f.r3,pct,1],a5:['5 years p.a.',f=>f.ann[1],pct,1],a10:['10 years p.a.',f=>f.ann[2],pct,1],aL:['Since launch p.a.',f=>f.ann[3],pct,1],
+ c5:['5 years total',f=>f.cum[1],pct,1],c10:['10 years total',f=>f.cum[2],pct,1],cL:['Since launch total',f=>f.cum[3],pct,1],
+ ri:['Fund risk indicator',f=>f.risk,plain],rc:['Risk class (1\u20137)',f=>f.riskClass,v=>v??NA],vol:['3-year volatility *',f=>f.vol,plain],mdd:['Worst 5-year drawdown *',f=>f.mdd,pct],
+ size:['Fund size, HK$m',f=>f.size,v=>v==null?NA:v.toLocaleString('en',{maximumFractionDigits:0})],launch:['Launched',f=>f.launch,v=>v?day(v):NA],
+ px:['Latest daily price',f=>f.d?f.d[1]:null,(v,f)=>v==null?NA:v.toFixed(4)+' ('+day(f.d[0])+')'],mp:['Month-end price',f=>f.s[N-1],v=>v==null?NA:String(+v.toFixed(4))]
+};
+D.years.forEach((y,i)=>C['y'+i]=[String(y),f=>f.cal[i],pct,1]);
+const Y=D.years.map((y,i)=>'y'+i);
+const VIEWS={Returns:['fer','mtd','ytd','a1','r3','a5','a10','aL'],'Calendar years':['fer',...Y],Fees:['fer','mgt','tr','em','sp','iv','gu'],'Risk and size':['fer','ri','rc','vol','mdd','size','launch']};
+const GROUPS={Returns:['mtd','ytd','a1','r3','a5','a10','aL'],'Total returns':['c5','c10','cL'],'Calendar years':Y,'Fees, % a year':['fer','mgt','tr','em','sp','iv','gu'],Risk:['ri','rc','vol','mdd'],Fund:['size','launch','mp','px']};
+const PRE={'All funds':f=>true,'DIS Core Accumulation':f=>f.dis&&/Core/.test(f.cat),'DIS Age 65 Plus':f=>f.dis&&/65/.test(f.cat),Equity:f=>f.kind=='Equity Fund',Mixed:f=>f.kind=='Mixed Assets Fund'&&!f.dis,Bond:f=>f.kind=='Bond Fund','Money market':f=>f.kind=='Money Market Fund',Guaranteed:f=>f.kind=='Guaranteed Fund'};
+const RANGE={'1Y':12,'3Y':36,'5Y':60,All:N-1};
+
+// ---- state, kept in the address so a comparison can be bookmarked or shared
+const S={pre:'DIS Core Accumulation',cat:'',scheme:'',trustee:'',q:'',sort:'a5',dir:-1,view:'Returns',range:'5Y',all:false,sel:Array(MAX).fill(null)};
+const catOf=f=>f.kind+' \u2013 '+f.cat;
+const list=()=>{const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);return F.filter(f=>PRE[S.pre](f)&&(!S.cat||catOf(f)==S.cat)&&(!S.scheme||f.scheme==S.scheme)&&(!S.trustee||f.trustee==S.trustee)&&q.every(w=>(f.name+' '+f.scheme+' '+short(f.scheme)).toLowerCase().includes(w)))};
+const sel=()=>S.sel.map((id,i)=>({f:byId.get(id),i,c:`var(--s${i+1})`})).filter(x=>x.f);
+{
+ const h=new URLSearchParams(location.hash.slice(1));
+ if(PRE[h.get('g')])S.pre=h.get('g');if(RANGE[h.get('r')])S.range=h.get('r');
+ for(const k of['cat','scheme','trustee','q'])if(h.get(k))S[k]=h.get(k);
+ if(h.has('f'))h.get('f').split('.').slice(0,MAX).forEach((v,i)=>S.sel[i]=byId.has(+v)?+v:null);
+ else{const l=list().filter(f=>f.ann[1]!=null&&f.fer!=null),b=(g)=>[...l].sort(g)[0]?.id;
+  [...new Set([b((x,y)=>y.ann[1]-x.ann[1]),b((x,y)=>x.ann[1]-y.ann[1]),b((x,y)=>x.fer-y.fer),b((x,y)=>y.size-x.size)])].filter(Boolean).forEach((v,i)=>S.sel[i]=v)}
+}
+const remember=()=>{const h=new URLSearchParams({g:S.pre,r:S.range,f:S.sel.map(x=>x??'').join('.')});for(const k of['cat','scheme','trustee','q'])if(S[k])h.set(k,S[k]);history.replaceState(null,'','#'+h)};
+const toggle=id=>{const i=S.sel.indexOf(id);if(i>=0)S.sel[i]=null;else{const e=S.sel.indexOf(null);if(e<0){$('tsub').textContent=`You can compare up to ${MAX} funds. Remove one first.`;return}S.sel[e]=id}draw()};
+
+// ---- tooltip
+const tip=(e,title,rows)=>{const t=$('tip');t.replaceChildren(el('strong',{},title),...rows.map(([c,v,n])=>el('div',{},c?el('i',{style:'background:'+c}):null,el('b',{},v),n)));t.hidden=false;
+ const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,e.clientX+16+w>innerWidth?e.clientX-w-16:e.clientX+16)+'px';t.style.top=Math.max(8,Math.min(e.clientY+12,innerHeight-h-8))+'px'};
+const hide=()=>$('tip').hidden=true;
+const ticks=(a,b,n)=>{const r=(b-a)||1,p=10**Math.floor(Math.log10(r/n)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>r/k<=n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(6));return o};
+
+function line(){
+ const g=$('line'),W=g.clientWidth,H=g.clientHeight,L=44,R=34,T=14,B=28,P=sel().filter(x=>x.f.s[N-1]!=null);g.replaceChildren();
+ if(!P.length){$('csub').textContent='';g.append(sv('text',{x:W/2,y:H/2,'text-anchor':'middle'},'Pick funds from the table below to chart them.'));return}
+ // one common start for every line, so the comparison is like for like
+ const want=N-1-RANGE[S.range],from=Math.max(want,...P.map(x=>{let i=N-1;while(i>0&&x.f.s[i-1]!=null)i--;return i}));
+ $('csub').textContent=`${day(D.priceDates[from])} to ${day(D.priceDates[N-1])}, month-end unit prices, after fees`+(from>want?'. Shortened to the youngest fund picked.':'');
+ const V=P.map(x=>x.f.s.slice(from).map(v=>v/x.f.s[from]*100)),n=N-from,lo=Math.min(...V.flat()),hi=Math.max(...V.flat()),pad=(hi-lo)*.06||1;
+ const X=i=>L+(n>1?i/(n-1):.5)*(W-L-R),Yy=v=>T+(hi+pad-v)/(hi-lo+2*pad)*(H-T-B);
+ for(const t of ticks(lo-pad,hi+pad,5)){g.append(sv('line',{x1:L,x2:W-R,y1:Yy(t),y2:Yy(t),stroke:t==100?'var(--mute)':'var(--line)'}),sv('text',{x:L-8,y:Yy(t)+4,'text-anchor':'end'},t))}
+ const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L-R)/95))));for(let i=0;i<n;i+=step)if(X(i)<W-R-30||i==0)g.append(sv('text',{x:X(i),y:H-8,'text-anchor':i?'middle':'start'},mon(D.priceDates[from+i])));
+ const ends=P.map((x,k)=>({x,y:Yy(V[k].at(-1))})).sort((a,b)=>a.y-b.y);ends.forEach((e,i)=>{if(i&&e.y<ends[i-1].y+15)e.y=ends[i-1].y+15});
+ const over=Math.max(0,ends.at(-1).y-(H-B));ends.forEach(e=>e.y-=over);
+ P.forEach((x,k)=>g.append(sv('path',{d:V[k].map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Yy(v).toFixed(1)).join(''),fill:'none',style:`stroke:${x.c}`,'stroke-width':2,'stroke-linejoin':'round'})));
+ ends.forEach(e=>g.append(sv('text',{x:W-R+10,y:e.y+4,style:'fill:var(--ink);font-weight:700'},e.x.i+1)));
+ const cross=sv('line',{y1:T,y2:H-B,stroke:'var(--ink)',visibility:'hidden'});g.append(cross);
+ g.onpointermove=e=>{const b=g.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left-L)/(W-L-R)*(n-1))));cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');
+  tip(e,day(D.priceDates[from+i]),P.map((x,k)=>[x.c,V[k][i].toFixed(1),`${x.i+1}. ${x.f.name}`,V[k][i]]).sort((a,b)=>b[3]-a[3]))};
+ g.onpointerleave=()=>{hide();cross.setAttribute('visibility','hidden')};
+}
+function scatter(){
+ const g=$('scat'),W=g.clientWidth,H=g.clientHeight,L=48,R=14,T=14,B=42;g.replaceChildren();g.onpointermove=g.onclick=g.onpointerleave=null;
+ const ok=f=>f.fer!=null&&f.ann[1]!=null,picked=sel().filter(x=>ok(x.f)),P=[...new Set([...list().filter(ok),...picked.map(x=>x.f)])];
+ if(!P.length){g.append(sv('text',{x:W/2,y:H/2,'text-anchor':'middle'},'No fund here has both a fee ratio and a 5-year return.'));return}
+ const xs=P.map(f=>f.fer),ys=P.map(f=>f.ann[1]),px=(Math.max(...xs)-Math.min(...xs))*.08||.1,py=(Math.max(...ys)-Math.min(...ys))*.08||.5,x0=Math.max(0,Math.min(...xs)-px),x1=Math.max(...xs)+px,y0=Math.min(...ys)-py,y1=Math.max(...ys)+py;
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Yy=v=>T+(y1-v)/(y1-y0)*(H-T-B),lab=v=>(''+v).replace('-','\u2212')+'%';
+ for(const t of ticks(y0,y1,5))g.append(sv('line',{x1:L,x2:W-R,y1:Yy(t),y2:Yy(t),stroke:t==0?'var(--mute)':'var(--line)'}),sv('text',{x:L-8,y:Yy(t)+4,'text-anchor':'end'},lab(t)));
+ for(const t of ticks(x0,x1,5))g.append(sv('text',{x:X(t),y:H-24,'text-anchor':'middle'},lab(t)));
+ g.append(sv('text',{x:(L+W-R)/2,y:H-5,'text-anchor':'middle'},'Fund expense ratio'));
+ for(const f of P)if(!picked.some(x=>x.f==f))g.append(sv('circle',{cx:X(f.fer),cy:Yy(f.ann[1]),r:4.5,fill:'var(--dot)','fill-opacity':.65}));
+ for(const x of picked){const cx=X(x.f.fer),cy=Yy(x.f.ann[1]);g.append(sv('circle',{cx,cy,r:7,style:`fill:${x.c}`,stroke:'var(--bg)','stroke-width':2}),sv('text',{x:cx+(cx>W-40?-11:11),y:cy+5,'text-anchor':cx>W-40?'end':'start',style:'fill:var(--ink);font-weight:700'},x.i+1))}
+ const ring=sv('circle',{r:9,fill:'none',stroke:'var(--ink)','stroke-width':2,visibility:'hidden'});g.append(ring);
+ const near=e=>{const b=g.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let m=900,r=null;for(const f of P){const d=(X(f.fer)-mx)**2+(Yy(f.ann[1])-my)**2;if(d<m){m=d;r=f}}return r};
+ g.onpointermove=e=>{const f=near(e);g.style.cursor=f?'pointer':'';if(!f){hide();ring.setAttribute('visibility','hidden');return}ring.setAttribute('cx',X(f.fer));ring.setAttribute('cy',Yy(f.ann[1]));ring.setAttribute('visibility','visible');tip(e,f.name,[[null,pct(f.ann[1]),'5 years p.a.'],[null,plain(f.fer),'expense ratio'],[null,'',short(f.scheme)]])};
+ g.onpointerleave=()=>{hide();ring.setAttribute('visibility','hidden')};g.onclick=e=>{const f=near(e);if(f)toggle(f.id)};
+}
+function draw(){
+ remember();hide();
+ const l=list(),P=sel();
+ for(const b of $('preset').children)b.setAttribute('aria-pressed',b.textContent==S.pre);
+ for(const b of $('range').children)b.setAttribute('aria-pressed',b.textContent==S.range);
+ for(const b of $('view').children)b.setAttribute('aria-pressed',b.textContent==S.view);
+ // snapshot of the filter
+ const r5=l.map(f=>f.ann[1]).filter(x=>x!=null),fe=l.map(f=>f.fer).filter(x=>x!=null),r1=l.map(f=>f.ann[0]).filter(x=>x!=null),rng=(a,f)=>a.length?`${f(Math.min(...a))} to ${f(Math.max(...a))}`:'';
+ $('snap').replaceChildren(...[[l.length,'fund'+(l.length==1?'':'s')+' and classes shown',`${new Set(l.map(f=>f.scheme)).size} schemes`],[plain(med(fe)),'median expense ratio',rng(fe,plain)],[pct(med(r1)),'median 1-year return',rng(r1,pct)],[pct(med(r5)),'median 5-year return p.a.',rng(r5,pct)]].map(x=>el('div',{},el('b',{},String(x[0])),el('span',{},x[1]),el('span',{},x[2]))));
+ $('chips').replaceChildren(...P.map(x=>el('div',{class:'chip'},el('span',{class:'key',style:`background:color-mix(in srgb,${x.c} 78%,#000)`},String(x.i+1)),el('span',{},x.f.name,el('small',{},short(x.f.scheme))),el('button',{'aria-label':'Remove '+x.f.name,onclick:()=>toggle(x.f.id)},'Remove'))),P.length?el('button',{onclick:()=>{S.sel.fill(null);draw()}},'Remove all'):'');
+ // comparison
+ const t=$('cmp');t.replaceChildren();
+ if(P.length){
+  t.append(el('thead',{},el('tr',{},el('td',{}),...P.map(x=>el('th',{scope:'col'},`${x.i+1}. ${x.f.name}`)))));
+  const b=el('tbody');t.append(b);
+  const text=(n,g)=>b.append(el('tr',{},el('th',{scope:'row'},n),...P.map(x=>el('td',{style:'white-space:normal'},g(x.f)))));
+  text('Scheme',f=>short(f.scheme));text('Fund type',f=>f.cat==f.kind?f.kind:catOf(f));
+  for(const g in GROUPS){b.append(el('tr',{class:'grp'},el('th',{colspan:P.length+1},g)));
+   for(const k of GROUPS[g]){const[n,v,fm,dir]=C[k],a=P.map(x=>v(x.f)),ok=a.filter(x=>x!=null),best=dir&&ok.length>1&&new Set(ok).size>1?(dir>0?Math.max(...ok):Math.min(...ok)):null;
+    b.append(el('tr',{},el('th',{scope:'row'},n),...P.map((x,i)=>el('td',{},best!=null&&a[i]===best?el('mark',{},String(fm(a[i],x.f))):String(fm(a[i],x.f))))))}}
+ }else t.append(el('tbody',{},el('tr',{},el('td',{},'No funds picked yet. Use Add in the table below.'))));
+ // table
+ const ks=VIEWS[S.view];if(!ks.includes(S.sort)&&S.sort!='name')S.sort=ks[0],S.dir=1;
+ const val=S.sort=='name'?f=>f.name+f.scheme:C[S.sort][1],rows=[...l].sort((a,b)=>{const x=val(a),y=val(b);return x==null?(y==null?0:1):y==null?-1:(x<y?-1:x>y?1:0)*S.dir});
+ const h=(k,n)=>el('th',{scope:'col','aria-sort':S.sort==k?(S.dir>0?'ascending':'descending'):null},el('button',{onclick:()=>{S.sort==k?S.dir*=-1:(S.sort=k,S.dir=k=='name'||C[k][3]==-1?1:-1);draw()}},n+(S.sort==k?(S.dir>0?' \u2191':' \u2193'):'')));
+ $('cols').replaceChildren(el('tr',{},el('th',{},el('span',{style:'padding:6px 10px'},'')),h('name','Fund'),el('th',{style:'text-align:left;padding:6px 10px'},'Type'),...ks.map(k=>h(k,C[k][0]))));
+ $('cols').querySelectorAll('th')[1].style.textAlign='left';
+ const cap=S.all?rows.length:40;
+ $('rows').replaceChildren(...rows.slice(0,cap).map(f=>{const on=S.sel.includes(f.id);return el('tr',{},el('td',{},el('button',{class:'pick',style:'width:auto;padding:0 10px','aria-pressed':on,'aria-label':(on?'Remove ':'Add ')+f.name,onclick:()=>toggle(f.id)},on?'Added':'Add')),el('td',{class:'n'},f.name+(f.bad?' \u2020':''),el('small',{},short(f.scheme))),el('td',{class:'t'},f.cat),...ks.map(k=>el('td',{},String(C[k][2](C[k][1](f),f)))))}));
+ $('ttitle').textContent=`${S.pre=='All funds'?'All funds':S.pre} (${l.length})`;$('tsub').textContent=l.length?'Click a column to sort. Returns are net of fees.':'Nothing matches these filters.';
+ $('more').hidden=rows.length<=40;$('more').textContent=S.all?'Show fewer':`Show all ${rows.length}`;
+ line();scatter();
+}
+// ---- controls
+const seg=(id,o,k)=>$(id).append(...Object.keys(o).map(n=>el('button',{onclick:()=>{S[k]=n;if(k=='pre'){S.cat='';$('fcat').value='';S.all=false}draw()}},n)));
+seg('preset',PRE,'pre');seg('range',RANGE,'range');seg('view',VIEWS,'view');
+const fill=(id,k,vals,name=x=>x)=>{const s=$(id);s.append(el('option',{value:''},'All'),...[...new Set(vals)].sort().map(v=>el('option',{value:v},name(v))));s.value=S[k];if(s.selectedIndex<0)s.value=S[k]='';s.onchange=()=>{S[k]=s.value;if(k=='cat'&&s.value)S.pre='All funds';draw()}};
+fill('fcat','cat',F.map(catOf),x=>x.replace(/^(.*) \u2013 \1$/,'$1'));fill('fscheme','scheme',F.map(f=>f.scheme),short);fill('ftrustee','trustee',F.map(f=>f.trustee));
+$('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;draw()};
+$('reset').onclick=()=>{Object.assign(S,{pre:'All funds',cat:'',scheme:'',trustee:'',q:''});for(const i of['fcat','fscheme','ftrustee','q'])$(i).value='';draw()};
+$('more').onclick=()=>{S.all=!S.all;draw()};
+$('csv').onclick=()=>{const ks=Object.keys(C),q=x=>{x=String(x??'');return/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+ const out=[['Scheme','Fund','Trustee','Type',...ks.map(k=>C[k][0]),'Daily price date',...D.priceDates.map(d=>'Price '+d)],...list().map(f=>[f.scheme,f.name,f.trustee,catOf(f),...ks.map(k=>['mgt','tr','em','sp','iv','gu'].includes(k)?C[k][2](0,f):C[k][1](f)),f.d?.[0],...f.s])].map(r=>r.map(q).join(',')).join('\n');
+ const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'})),download:`mpf-funds-${D.asOf}.csv`});a.click();URL.revokeObjectURL(a.href)};
+// ---- fixed text that depends on the data
+const daily=F.filter(f=>f.d),newest=daily.map(f=>f.d[0]).sort().at(-1),schemes=new Set(F.map(f=>f.scheme)).size;
+$('intro').textContent=`Returns, fees and risk for all ${F.length} constituent funds and unit classes in Hong Kong\u2019s ${schemes} MPF schemes. Official figures as of ${day(D.asOf)}`+(newest?`; daily prices to ${day(newest)} for ${daily.length} funds.`:'.');
+const age=Math.floor((Date.now()-new Date(D.status.checked+'T00:00:00+08:00'))/864e5);if(age>7){$('stale').hidden=false;$('stale').textContent=`This page was last refreshed on ${day(D.status.checked)}, ${age} days ago.`}
+const li=x=>el('li',{},...[].concat(x)),link=(t,h)=>el('a',{href:h},t);
+$('notes').append(
+ el('div',{},el('h2',{},'Where the figures come from'),el('ul',{},
+  li(['Returns, fees, risk class and fund size: ',link('MPFA MPF Fund Platform','https://mfp.mpfa.org.hk/eng/mpp_list.jsp'),`, as of ${day(D.asOf)}.`]),
+  li(['Charts: ',link('MPFA monthly unit prices','https://www.mpfa.org.hk/en/info-centre/fund-information/monthly-fund-price/monthly-unit-prices-of-mpf-constituent-funds'),`, ${mon(D.priceDates[0])} to ${mon(D.priceDates[N-1])}.`]),
+  ...Object.entries(D.status.daily).map(([n,s])=>li(`Daily prices, ${n}: `+(s.ok?`${s.funds} prices, ${day(s.date)}.`:'not available at the last refresh.'))),
+  li(`Last refreshed ${day(D.status.checked)}.`))),
+ el('div',{},el('h2',{},'How to read them'),el('ul',{},
+  li('* Calculated here from unit prices, not published by MPFA.'),
+  li(`${D.checks.toLocaleString('en')} published returns were compared with returns implied by the unit prices. ${D.flagged} funds differ by more than rounding and carry a \u2020. Use MPFA\u2019s published return for those, not the chart.`),
+  li('The expense ratio covers each fund\u2019s last financial year, so it can lag recent fee changes.'),
+  li('Fund risk indicator is the annualised standard deviation of monthly returns over three years.'),
+  li('Some funds changed name, manager or mandate during the period. MASS Asian Bond Fund was Asian Balanced Fund until April 2023.'))),
+ el('div',{},el('h2',{},'What is missing'),el('ul',{},
+  li('Daily prices cover only trustees whose sites publish them openly. Other funds update monthly, when MPFA does.'),
+  li('n.a. means the source gives no figure, usually because the fund is too new.'),
+  li(`${F.filter(f=>f.s[N-1]==null).length} funds have no current unit price and cannot be charted: ${F.filter(f=>f.s[N-1]==null).map(f=>f.name).join(', ')}.`),
+  li('Past performance does not predict future returns. This page is information, not investment advice.'))));
+let raf;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{line();scatter()})});draw();ro.observe($('line'));ro.observe($('scat'));
+}
+</script>
+</body>
+</html>

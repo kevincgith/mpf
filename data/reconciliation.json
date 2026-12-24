@@ -1,0 +1,523 @@
+{
+ "links": [
+  [
+   "2024-08",
+   "similar",
+   "BCT (MPF) Industry Choice",
+   "BCT (Industry) China and Hong Kong Equity Fund",
+   "BCT (MPF) Industry Choice",
+   "BCT (Industry) Hong Kong Equity Fund",
+   3.7317,
+   3.0983
+  ],
+  [
+   "2023-09",
+   "similar",
+   "Manulife Global Select (MPF) Scheme",
+   "Manulife MPF Hang Seng Index ESG Fund",
+   "Manulife Global Select (MPF) Scheme",
+   "Manulife MPF Hang Seng Index Tracking Fund",
+   10.915,
+   11.342
+  ],
+  [
+   "2023-09",
+   "similar",
+   "Manulife Global Select (MPF) Scheme",
+   "Manulife MPF Sustainable Pacific Asia Bond Fund",
+   "Manulife Global Select (MPF) Scheme",
+   "Manulife MPF Pacific Asia Bond Fund",
+   10.449,
+   10.633
+  ],
+  [
+   "2023-07",
+   "similar",
+   "BCOM Joyful Retirement MPF Scheme",
+   "BCOM HSI ESG Tracking (CF) Fund",
+   "BCOM Joyful Retirement MPF Scheme",
+   "BCOM HSI Tracking (CF) Fund",
+   22.93,
+   25.1151
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Asian Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Asian Fund - Class A",
+   74.3601,
+   73.5181
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Asian Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Asian Fund - Class B",
+   81.1304,
+   80.1975
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Asian Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Asian Fund - Class T",
+   82.0973,
+   81.1511
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Balanced Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Balanced Fund - Class A",
+   43.3326,
+   42.9189
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Balanced Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Balanced Fund - Class B",
+   44.4091,
+   43.9773
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Balanced Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Balanced Fund - Class T",
+   45.0399,
+   44.6008
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Capital Stable Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Capital Stable Fund - Class A",
+   33.169,
+   33.0927
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Capital Stable Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Capital Stable Fund - Class B",
+   34.223,
+   34.1385
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Capital Stable Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Capital Stable Fund - Class T",
+   35.2083,
+   35.1201
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Flexi Balanced Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Flexi Balanced Fund - Class A",
+   27.0416,
+   26.8286
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Flexi Balanced Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Flexi Balanced Fund - Class B",
+   27.9763,
+   27.7512
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Flexi Balanced Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Flexi Balanced Fund - Class T",
+   28.4235,
+   28.1938
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Greater China Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Greater China Fund - Class A",
+   33.1936,
+   33.3868
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Greater China Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Greater China Fund - Class B",
+   40.2436,
+   40.4705
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Greater China Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Greater China Fund - Class T",
+   38.7692,
+   38.9867
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Growth Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Growth Fund - Class A",
+   47.4705,
+   46.8522
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Growth Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Growth Fund - Class B",
+   48.9032,
+   48.2581
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Growth Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Growth Fund - Class T",
+   49.9296,
+   49.2695
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Hong Kong Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Hong Kong Fund - Class A",
+   66.4538,
+   66.1138
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Hong Kong Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Hong Kong Fund - Class B",
+   72.7314,
+   72.3463
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Hong Kong Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Hong Kong Fund - Class T",
+   74.1372,
+   73.7431
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Age 65 Plus Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Age 65 Plus Fund - Class A",
+   12.0705,
+   12.0441
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Age 65 Plus Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Age 65 Plus Fund - Class B",
+   12.3073,
+   12.2805
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Age 65 Plus Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Age 65 Plus Fund - Class T",
+   12.3073,
+   12.2805
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Conservative Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Conservative Fund - Class A",
+   16.8429,
+   16.8429
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Conservative Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Conservative Fund - Class B",
+   16.8482,
+   16.8482
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Conservative Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Conservative Fund - Class T",
+   17.1716,
+   17.1716
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Core Accumulation Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Core Accumulation Fund - Class A",
+   14.5196,
+   14.3299
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Core Accumulation Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Core Accumulation Fund - Class B",
+   14.8666,
+   14.6725
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz MPF Core Accumulation Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz MPF Core Accumulation Fund - Class T",
+   14.8666,
+   14.6725
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Oriental Pacific Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Oriental Pacific Fund - Class A",
+   41.9788,
+   40.4842
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Oriental Pacific Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Oriental Pacific Fund - Class B",
+   48.1966,
+   46.4724
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Oriental Pacific Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Oriental Pacific Fund - Class T",
+   48.2551,
+   46.5275
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz RMB Money Market Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz RMB Money Market Fund - Class A",
+   15.6411,
+   15.6067
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz RMB Money Market Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz RMB Money Market Fund - Class B",
+   15.6501,
+   15.6159
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz RMB Money Market Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz RMB Money Market Fund - Class T",
+   15.6801,
+   15.6453
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Stable Growth Fund - Class A",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Stable Growth Fund - Class A",
+   38.6282,
+   38.4047
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Stable Growth Fund - Class B",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Stable Growth Fund - Class B",
+   39.9408,
+   39.7027
+  ],
+  [
+   "2021-07",
+   "name",
+   "Manulife RetireChoice (MPF) Scheme",
+   "Allianz Stable Growth Fund - Class T",
+   "Allianz Global Investors MPF Plan",
+   "Allianz Stable Growth Fund - Class T",
+   41.2253,
+   40.9785
+  ],
+  [
+   "2020-11",
+   "similar",
+   "China Life MPF Master Trust Scheme",
+   "China Life Joyful Retirement Guaranteed Fund",
+   "China Life MPF Master Trust Scheme",
+   "China Life Retire-Easy Guarantee Fund",
+   15.2305,
+   15.2084
+  ],
+  [
+   "2020-09",
+   "name",
+   "Principal MPF Scheme Series 800",
+   "Principal Aggressive Strategy Fund - Class D",
+   "Principal MPF Scheme Series 600",
+   "Principal Aggressive Strategy Fund - Class D",
+   23.2259,
+   23.2069
+  ],
+  [
+   "2020-09",
+   "name",
+   "Principal MPF Scheme Series 800",
+   "Principal Aggressive Strategy Fund - Class I",
+   "Principal MPF Scheme Series 600",
+   "Principal Aggressive Strategy Fund - Class I",
+   23.0415,
+   23.0271
+  ],
+  [
+   "2020-09",
+   "name",
+   "Principal MPF Scheme Series 800",
+   "Principal Asian Bond Fund - Class N",
+   "Principal MPF Scheme Series 600",
+   "Principal Asian Bond Fund - Class N",
+   9.97,
+   10.9537
+  ]
+ ],
+ "gaps": [
+  [
+   211,
+   "BCOM Joyful Retirement MPF Scheme",
+   "BCOM MPF Conservative Fund",
+   {
+    "5Y": 0.91,
+    "2022": 0.99,
+    "2021": 0.45
+   }
+  ],
+  [
+   213,
+   "BEA (MPF) Industry Scheme",
+   "BEA (Industry Scheme) MPF Conservative Fund",
+   {
+    "2021": 0.26
+   }
+  ],
+  [
+   225,
+   "BEA (MPF) Master Trust Scheme",
+   "BEA (MPF) Conservative Fund",
+   {
+    "2021": 0.28
+   }
+  ],
+  [
+   1039,
+   "BEA (MPF) Value Scheme",
+   "BEA MPF Conservative Fund",
+   {
+    "2021": 0.22
+   }
+  ]
+ ],
+ "noPrice": [
+  [
+   146,
+   "AIA MPF - Prime Value Choice",
+   "Guaranteed Portfolio"
+  ],
+  [
+   365,
+   "Manulife Global Select (MPF) Scheme",
+   "Manulife MPF Interest Fund"
+  ]
+ ],
+ "dailyUnmatched": []
+}

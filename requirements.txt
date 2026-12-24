@@ -1,0 +1,3 @@
+lxml==6.2.1
+xlrd==2.0.2
+msoffcrypto-tool==6.1.2
